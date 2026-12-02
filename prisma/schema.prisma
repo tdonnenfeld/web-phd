@@ -140,3 +140,10 @@ model RunMeasurement {
   @@id([runId, sourcePath, sample, ordinal])
   @@index([stage, bps])
 }
+
+model ResearchStudy {
+ id String @id
+ metadata Json
+ tables Json
+ importedAt DateTime @default(now())
+}
