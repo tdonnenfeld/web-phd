@@ -32,7 +32,7 @@ function crc32(data:Buffer){
   for(const byte of data){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
   return (crc^0xffffffff)>>>0;
 }
-export function unpackBundle(zip:Buffer,limits={archive:MAX_BUNDLE,total:MAX_TOTAL}){
+export function unpackFiles(zip:Buffer,limits={archive:MAX_BUNDLE,total:MAX_TOTAL},study=false){
   if(zip.length<22)throw Error("Invalid ZIP size");
   if(zip.length>limits.archive)throw Error(`ZIP exceeds ${limits.archive/1024**2} MiB (${zip.length} bytes)`);
   let end=zip.length-22;
@@ -53,6 +53,7 @@ export function unpackBundle(zip:Buffer,limits={archive:MAX_BUNDLE,total:MAX_TOT
     if(pos+46+n+extra+comment>end||flags&~0x808||![0,8].includes(method)||zip.readUInt16LE(pos+34)||(mode&0xf000)===0xa000)throw Error("Unsupported ZIP entry");
     const name=zip.toString("utf8",pos+46,pos+46+n);
     pos+=46+n+extra+comment;
+    if(study&&!/^(?:metrics|propagation|timings|slices)\.csv$|^study\.json$/.test(name))continue;
     if(!safePath(name)||files.has(name))throw Error("Unsafe path or duplicate file");
     if(length>MAX_FILE)throw Error(`File exceeds ${MAX_FILE/1024**2} MiB: ${name}`);
     if(total+length>limits.total)throw Error(`Expanded ZIP exceeds ${limits.total/1024**2} MiB`);
@@ -67,7 +68,12 @@ export function unpackBundle(zip:Buffer,limits={archive:MAX_BUNDLE,total:MAX_TOT
     if(/\.webp$/i.test(name)&&!(data.toString("ascii",0,4)==="RIFF"&&data.toString("ascii",8,12)==="WEBP"))throw Error("Invalid WebP");
     files.set(name,data);total+=length;
   }
-  if(pos!==end||!files.has("manifest.json"))throw Error("Missing manifest or invalid directory");
+  if(pos!==end)throw Error("Invalid ZIP directory");
+  return files;
+}
+export function unpackBundle(zip:Buffer,limits={archive:MAX_BUNDLE,total:MAX_TOTAL}){
+  const files=unpackFiles(zip,limits);
+  if(!files.has("manifest.json"))throw Error("Missing manifest or invalid directory");
   const manifest=validateRun(JSON.parse(files.get("manifest.json")!.toString("utf8")));
   if(manifest.status==="completed"&&!files.has("results.md"))throw Error("Completed runs require results.md");
   return {manifest,files};
