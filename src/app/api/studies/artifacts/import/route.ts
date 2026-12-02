@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {db} from "@/lib/db";
 import {unpackFiles,LOCAL_BUNDLE_LIMITS} from "@/lib/run-bundle";
+import {storeArtifact} from "@/lib/run-storage";
 import {table} from "@/lib/study-import";
 import {parseStudy} from "@/lib/study-metrics";
 import type {Prisma} from "@prisma/client";
@@ -11,7 +12,7 @@ export async function POST(request:Request){
  const token=process.env.PHD_ACTIONS_TOKEN;if(!token)throw Error("Actions token not configured");
  const {id}=await request.json();if(!Number.isSafeInteger(id)||id<1)throw Error("Invalid artifact ID");
  const key="github-artifact-"+id;
- if(await db.researchStudy.findUnique({where:{id:key},select:{id:true}}))return NextResponse.json({id:key,existing:true});
+
  const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
  const options={headers,redirect:"manual" as const,cache:"no-store" as const,signal:AbortSignal.timeout(20000)};
  const info=await fetch(base+"/"+id,options);if(!info.ok)throw Error("Artifact metadata unavailable");
@@ -29,7 +30,10 @@ export async function POST(request:Request){
  if(!a.workflow_run?.id||String(metadata.job)!==String(a.workflow_run.id))throw Error("Study workflow ID mismatch");
  const tables:Record<string,unknown>={};
  for(const name of ["metrics","propagation","timings","slices"]){const csv=get(name+".csv");if(name==="metrics")parseStudy(csv);tables[name]=table(csv);}
- await db.researchStudy.upsert({where:{id:key},create:{id:key,metadata:{...metadata,github:{artifactId:id,name:a.name,runId:a.workflow_run.id,headSha:a.workflow_run.head_sha}},tables:tables as Prisma.InputJsonValue},update:{}});
+ const images:Record<string,{digest:string;size:number}>={};
+ for(const [path,data] of files)if(path.endsWith(".png"))images[path]=await storeArtifact(data);
+ const provenance={...metadata,images,github:{artifactId:id,name:a.name,runId:a.workflow_run.id,headSha:a.workflow_run.head_sha}};
+ await db.researchStudy.upsert({where:{id:key},create:{id:key,metadata:provenance,tables:tables as Prisma.InputJsonValue},update:{metadata:provenance,tables:tables as Prisma.InputJsonValue}});
  return NextResponse.json({id:key});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Import failed"},{status:400});}
 }
