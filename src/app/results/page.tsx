@@ -1,3 +1,4 @@
+import {StudyExplorer} from "@/components/study-explorer";
 import {db} from "@/lib/db";
 import {ResultsExplorer} from "@/components/results-explorer";
 export const dynamic="force-dynamic";
@@ -10,5 +11,5 @@ export default async function ResultsPage(){
  const p=m.parameters;const method=p&&typeof p==="object"&&!Array.isArray(p)?str(p.method):"unknown";
  return [{id:r.id,label:r.runKey,experiment:r.experiment.title,sample:str(m.dataset_id),variant:str(m.variant_id),method,commit:str(m.commit),path}];
  });
- return <><div className="page-header"><div><div className="eyebrow">Scientific analysis</div><h1>Results Explorer</h1><p className="muted">Explore imported runs or open an aggregated study CSV locally.</p></div></div><ResultsExplorer runs={items}/></>;
+ return <><div className="page-header"><div><div className="eyebrow">Scientific analysis</div><h1>Results Explorer</h1><p className="muted">Explore imported runs or open an aggregated study CSV locally.</p></div></div><StudyExplorer/><ResultsExplorer runs={items}/></>;
 }
