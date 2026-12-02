@@ -53,7 +53,7 @@ export function unpackFiles(zip:Buffer,limits={archive:MAX_BUNDLE,total:MAX_TOTA
     if(pos+46+n+extra+comment>end||flags&~0x808||![0,8].includes(method)||zip.readUInt16LE(pos+34)||(mode&0xf000)===0xa000)throw Error("Unsupported ZIP entry");
     const name=zip.toString("utf8",pos+46,pos+46+n);
     pos+=46+n+extra+comment;
-    if(study&&!/^(?:metrics|propagation|timings|slices)\.csv$|^study\.json$/.test(name))continue;
+    if(study&&!/^(?:metrics|propagation|timings|slices)\.csv$|^study\.json$|^examples\/sample_\d+\/[a-z_]+_(?:reference|(?:ratio|error)_\d+(?:\.\d+)?)\.png$/.test(name))continue;
     if(!safePath(name)||files.has(name))throw Error("Unsafe path or duplicate file");
     if(length>MAX_FILE)throw Error(`File exceeds ${MAX_FILE/1024**2} MiB: ${name}`);
     if(total+length>limits.total)throw Error(`Expanded ZIP exceeds ${limits.total/1024**2} MiB`);
