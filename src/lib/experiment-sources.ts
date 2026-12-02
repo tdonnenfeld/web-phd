@@ -2,11 +2,12 @@ import "server-only";
 import {obsidianDailyEntries} from "@/lib/obsidian-daily";
 import path from "node:path";
 
-export const experimentRepos=["tdonnenfeld/tomo-compression","tdonnenfeld/tomo-mct-pipeline","tdonnenfeld/volcomp","tdonnenfeld/codecomp"] as const;
+export const experimentRepos=["tdonnenfeld/tomo-compression","tdonnenfeld/phd-experiments"] as const;
+export const historicalRepos=["tdonnenfeld/tomo-mct-pipeline","tdonnenfeld/volcomp","tdonnenfeld/codecomp"] as const;
 export type ExperimentSourceType="github"|"obsidian";
 export const resultCandidates=["results/results.md","results.md","README.md"] as const;
 
-export function allowedRepo(repo:string):boolean{return experimentRepos.includes(repo as typeof experimentRepos[number]);}
+export function allowedRepo(repo:string):boolean{return [...experimentRepos,...historicalRepos].some(r=>r===repo);}
 export function validRepoPath(p:string):boolean{
   return p.length>0&&p.length<=350&&!p.startsWith("/")&&!p.includes("\\")&&
     p.split("/").every(s=>s.length>0&&s!=="."&&s!==".."&&!s.startsWith("."))&&/^[\w./ -]+$/.test(p);
