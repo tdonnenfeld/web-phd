@@ -3,6 +3,7 @@ import {isDeepStrictEqual} from "node:util";
 import {open,realpath,readdir} from "node:fs/promises";
 import {constants} from "node:fs";
 import {join} from "node:path";
+import {measurementRows} from "@/lib/measurement-index";
 import {db} from "@/lib/db";
 import {validateVariant,validId} from "@/lib/dataset-metadata";
 import {LOCAL_BUNDLE_LIMITS,unpackBundle} from "@/lib/run-bundle";
@@ -141,7 +142,7 @@ async function importResult(request:PalmaLaunch,run:GitHubRun){
     const existing=await tx.experimentRun.findUnique({where:{experimentId_runKey:{experimentId:request.experimentId,runKey:key}}});
     if(existing&&!isDeepStrictEqual(existing.manifest,manifest))throw Error("Existing imported run conflicts with local bundle");
     if(!existing){
-      const imported=await tx.experimentRun.create({data:{experimentId:request.experimentId,datasetVariantId:variant.id,runKey:key,manifest},select:{id:true}});
+      const imported=await tx.experimentRun.create({data:{experimentId:request.experimentId,datasetVariantId:variant.id,runKey:key,manifest,measurements:{create:measurementRows(files)}},select:{id:true}});
       await tx.runFile.createMany({data:artifacts.map(file=>({...file,runId:imported.id}))});
     }
     await tx.palmaLaunch.update({where:{id:request.id},data:{status:manifest.status,message:"Results imported",githubRunId:String(run.id)}});

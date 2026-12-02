@@ -90,6 +90,7 @@ model ExperimentRun {
   experiment       ResearchExperiment @relation(fields: [experimentId], references: [id], onDelete: Restrict)
   datasetVariant   DatasetVariant @relation(fields: [datasetVariantId], references: [id], onDelete: Restrict)
   files            RunFile[]
+  measurements     RunMeasurement[]
   @@unique([experimentId, runKey])
 }
 
@@ -123,4 +124,19 @@ model PalmaLaunch {
   updatedAt    DateTime @updatedAt
   experiment   ResearchExperiment @relation(fields: [experimentId], references: [id], onDelete: Restrict)
   @@index([experimentId, createdAt])
+}
+
+model RunMeasurement {
+  runId String
+  sourcePath String
+  sample String
+  ordinal Int
+  stage String
+  ratio Float?
+  bps Float
+  mse Float
+  normalized_mse Float?
+  run ExperimentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@id([runId, sourcePath, sample, ordinal])
+  @@index([stage, bps])
 }
