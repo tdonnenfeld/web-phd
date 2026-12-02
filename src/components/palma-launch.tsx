@@ -22,7 +22,7 @@ export function PalmaLaunch({experimentId,onImported}:{experimentId:string;onImp
   const projectionIndex=Number(projection);
   const validIndices=Boolean(dataset&&projection.trim()!==""&&Number.isSafeInteger(projectionIndex)&&projectionIndex>=0&&projectionIndex<dataset.projections&&slices.length>=1&&slices.length<=4&&slices.every(i=>i>=0&&i<dataset.rows));
   const [commit,setCommit]=useState("");
-  const [backend,setBackend]=useState("unified");
+  const backend="unified";
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const inFlight=useRef(false);
@@ -69,8 +69,8 @@ export function PalmaLaunch({experimentId,onImported}:{experimentId:string;onImp
     <p className="muted small">Local dataset · full reconstruction size</p>
     {!loading&&!error&&!configured&&<p className="muted">Palma execution is not configured yet.</p>}
     {loading?<LoadingList label="Loading Palma configuration…" rows={2}/>:<form className="form" onSubmit={submit}>
-      <label className="field">Scientific backend<select value={backend} onChange={e=>{setBackend(e.target.value);setCommit("");setMethod("mct");}}><option value="legacy">tomo-mct-pipeline (legacy)</option><option value="unified">tomo-compression (unified)</option></select></label>
-      <label className="field">Compression method<select value={method} onChange={e=>setMethod(e.target.value)} disabled={backend==="legacy"}><option value="mct">JPEG 2000 · spectral MCT</option><option value="stacked">JPEG 2000 · stacked without MCT</option><option value="independent">JPEG 2000 · independent projections</option></select></label>
+      <div className="field">Scientific backend <strong>tomo-compression</strong></div>
+      <label className="field">Compression method<select value={method} onChange={e=>setMethod(e.target.value)}><option value="mct">JPEG 2000 · spectral MCT</option><option value="stacked">JPEG 2000 · stacked without MCT</option><option value="independent">JPEG 2000 · independent projections</option></select></label>
       <label className="field">Sample<select value={sample} onChange={e=>{setSample(e.target.value);setProjection("0");setSlices([0]);const next=variants.find(v=>v.datasetId===e.target.value);if(next){setVariant(next.id);if(next.id!=="quick_4rows")setRatios(old=>[old[0]??8]);}}}>{samples.map(id=><option key={id}>{id}</option>)}</select></label>
       {!samples.length&&<p className="muted small">No compatible local dataset manifests found.</p>}
       <label className="field">Dataset variant<select value={variant} onChange={e=>{setVariant(e.target.value);setProjection("0");setSlices([0]);if(e.target.value!=="quick_4rows")setRatios(old=>[old[0]??8]);}}>{sampleVariants.map(v=><option key={v.id} value={v.id} disabled={!v.available}>{v.id} · {v.rows} rows{v.available?"":" (not available)"}</option>)}</select></label>
