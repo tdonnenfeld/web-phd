@@ -17,9 +17,9 @@ export function ResultsExplorer({runs}:{runs:Run[]}){
  const controller=new AbortController();setRemote([]);setError("");setLoading(Boolean(selected.length));
  Promise.all(selected.map(async id=>{
  const run=runs.find(r=>r.id===id);if(!run)throw Error("Run unavailable");
- const response=await fetch("/api/runs/"+encodeURIComponent(id)+"/file?"+new URLSearchParams({path:run.path}),{signal:controller.signal});
+ const response=await fetch("/api/runs/"+encodeURIComponent(id)+"/measurements",{signal:controller.signal});
  if(!response.ok)throw Error("Metrics unavailable: "+run.label);
- return parseStudy(await response.text()).map(s=>({label:run.sample+" / "+run.method+" / "+run.label+(s.label==="CSV"?"":" / "+s.label),rows:s.rows}));
+ return ((await response.json()) as Series[]).map(s=>({label:run.sample+" / "+run.method+" / "+run.label+(s.label==="CSV"?"":" / "+s.label),rows:s.rows}));
  })).then(s=>{if(!controller.signal.aborted)setRemote(s.flat());}).catch(e=>{if(!controller.signal.aborted)setError(String(e));}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
  return ()=>controller.abort();
  },[selected,runs]);
