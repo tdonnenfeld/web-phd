@@ -2,6 +2,7 @@ import {readdir,open,realpath} from "node:fs/promises";
 import {constants} from "node:fs";
 import {join} from "node:path";
 import {db} from "@/lib/db";
+import {storeArtifact} from "@/lib/run-storage";
 import {parseStudy} from "@/lib/study-metrics";
 import type {Prisma} from "@prisma/client";
 const names=["metrics","propagation","timings","slices"] as const;
@@ -14,19 +15,41 @@ export function table(csv:string){
  if(new Set(keys).size!==keys.length||keys.some(k=>!/^\w+$/.test(k)))throw Error("Invalid CSV headers");
  return lines.filter(Boolean).map(line=>{const cells=line.split(",");if(cells.length!==keys.length)throw Error("Invalid CSV row");return Object.fromEntries(keys.map((k,i)=>{const v=cells[i];return [k,v===""?null:Number.isFinite(Number(v))?Number(v):v];}));});
 }
+async function importImages(dir:string){
+ const images:Record<string,{digest:string;size:number}>={};
+ const root=join(dir,"examples");
+ let samples;try{samples=await readdir(root,{withFileTypes:true});}catch(e){if((e as NodeJS.ErrnoException).code==="ENOENT")return images;throw e;}
+ if(await realpath(root)!==root)throw Error("Unexpected examples directory");
+ for(const sample of samples){
+ if(!sample.isDirectory()||!/^sample_\d+$/.test(sample.name))continue;
+ const folder=join(root,sample.name);if(await realpath(folder)!==folder)throw Error("Unexpected sample directory");
+ for(const file of await readdir(folder,{withFileTypes:true})){
+ if(!file.isFile()||!/^[a-z_]+_(?:reference|(?:ratio|error)_\d+(?:\.\d+)?)\.png$/.test(file.name))continue;
+ const handle=await open(join(folder,file.name),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+ try{const stat=await handle.stat();if(!stat.isFile()||stat.size>12*1024*1024)continue;
+ const data=await handle.readFile();if(!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))continue;
+ images["examples/"+sample.name+"/"+file.name]=await storeArtifact(data);
+ }finally{await handle.close();}
+ }
+ }
+ return images;
+}
 export async function syncStudies(){
  const root=process.env.PHD_RESULTS_DIR;if(!root)return [];
  const base=await realpath(root);const errors:string[]=[];
  for(const entry of await readdir(base,{withFileTypes:true})){
  if(!entry.isDirectory()||!/^(?:calibrated-)?propagation-\d+-\d+$/.test(entry.name))continue;
- if(await db.researchStudy.findUnique({where:{id:entry.name},select:{id:true}}))continue;
+ const existing=await db.researchStudy.findUnique({where:{id:entry.name},select:{metadata:true}});
+ if(existing&&(existing.metadata as {localImagesIndexed?:boolean})?.localImagesIndexed)continue;
  try{
  const dir=join(base,entry.name,"study");if(await realpath(dir)!==dir)throw Error("Unexpected study directory");
  const metadata=JSON.parse(await read(join(dir,"study.json")));
  if(String(metadata.job)!==entry.name.split("-").at(-2))throw Error("Study job mismatch");
  const tables:Record<string,unknown>={};
  for(const name of names){const csv=await read(join(dir,name+".csv"));if(name==="metrics")parseStudy(csv);tables[name]=table(csv);}
- await db.researchStudy.upsert({where:{id:entry.name},create:{id:entry.name,metadata,tables:tables as Prisma.InputJsonValue},update:{}});
+ const images=await importImages(dir);
+ const indexed={...metadata,images,localImagesIndexed:Object.keys(images).length>0};
+ await db.researchStudy.upsert({where:{id:entry.name},create:{id:entry.name,metadata:indexed,tables:tables as Prisma.InputJsonValue},update:{metadata:indexed,tables:tables as Prisma.InputJsonValue}});
  }catch(e){errors.push(entry.name+": "+(e instanceof Error?e.message:"Import failed"));}
  }
  return errors;
