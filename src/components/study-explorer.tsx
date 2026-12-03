@@ -9,8 +9,9 @@ type Study={id:string;metadata:unknown;tables:Record<string,Row[]>};
 export function StudyExplorer(){
  const [list,setList]=useState<{id:string}[]>([]),[id,setId]=useState(""),[study,setStudy]=useState<Study|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
  const [kind,setKind]=useState("slices"),[sample,setSample]=useState(""),[ratio,setRatio]=useState(""),[stage,setStage]=useState("Reconstruction"),[axis,setAxis]=useState("mse");
- async function sync(){setBusy(true);setError("");try{const r=await fetch("/api/studies",{method:"POST"});const result=await r.json();if(!r.ok)throw Error(result.error);setError((result.errors??[]).join("; "));const l=await fetch("/api/studies");if(!l.ok)throw Error("Study list unavailable");setList(await l.json());}catch(e){setError(String(e));}finally{setBusy(false);}}
- useEffect(()=>{void sync();},[]);
+ async function loadList(){const l=await fetch("/api/studies",{signal:AbortSignal.timeout(15000),cache:"no-store"});if(!l.ok)throw Error("Study list unavailable");setList(await l.json());}
+ async function sync(){setBusy(true);setError("");try{await loadList();const r=await fetch("/api/studies",{method:"POST",signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error("Discovery failed (HTTP "+r.status+")");const result=await r.json();setError((result.errors??[]).join("; "));await loadList();}catch(e){setError(String(e));}finally{setBusy(false);}}
+ useEffect(()=>{void loadList().catch(e=>setError(String(e)));},[]);
  useEffect(()=>{setStudy(null);if(!id)return;const c=new AbortController();fetch("/api/studies/"+encodeURIComponent(id),{signal:c.signal}).then(async r=>{if(!r.ok)throw Error("Study unavailable");return r.json();}).then(s=>{if(!c.signal.aborted)setStudy(s);}).catch(e=>{if(!c.signal.aborted)setError(String(e));});return()=>c.abort();},[id]);
  const metrics=study?.tables.metrics??[];
  const samples=[...new Set(metrics.map(r=>String(r.sample)))];
