@@ -45,7 +45,7 @@ export const experiments:ExperimentDefinition[]=[
 export function matchesStudy(e:ExperimentDefinition,s:{id:string;metadata:unknown}){
  if(e.studyIds?.includes(s.id))return true;
  const m=s.metadata as {study?:string;manifest?:{parameters?:{kind?:string}}}|null;
- if(e.studyKind!==m?.study||!e.studyKind)return false;
+ if(!m||!e.studyKind||e.studyKind!==m.study)return false;
  const kind=m.manifest?.parameters?.kind;
  const expected:Record<string,string>={E01b:"darks",E01c:"flats",E01d:"projections"};
  return !expected[e.id]||kind===expected[e.id];
