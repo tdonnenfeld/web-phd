@@ -4,6 +4,7 @@ import {join} from "node:path";
 import {db} from "@/lib/db";
 import {parseStudy} from "@/lib/study-metrics";
 import type {Prisma} from "@prisma/client";
+import {importProjectionStudy,projectionStudyId} from "@/lib/projection-study-import";
 const names=["metrics","propagation","timings","slices"] as const;
 async function read(path:string){
  const f=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
@@ -46,7 +47,12 @@ export async function syncStudies(){
  const root=process.env.PHD_RESULTS_DIR;if(!root)return [];
  const base=await realpath(root);const errors:string[]=[];
  for(const entry of await readdir(base,{withFileTypes:true})){
- if(!entry.isDirectory()||!/^(?:(?:calibrated-)?propagation-\d+-\d+|volume-analysis-\d+)$/.test(entry.name))continue;
+ if(!entry.isDirectory())continue;
+ if(projectionStudyId.test(entry.name)){
+   try{await importProjectionStudy(base,entry.name);}catch(e){errors.push(entry.name+": "+(e instanceof Error?e.message:"Import failed"));}
+   continue;
+ }
+ if(!/^(?:(?:calibrated-)?propagation-\d+-\d+|volume-analysis-\d+)$/.test(entry.name))continue;
  const existing=await db.researchStudy.findUnique({where:{id:entry.name},select:{metadata:true}});
  if(existing&&(existing.metadata as {localImageIndexVersion?:number})?.localImageIndexVersion===2)continue;
  try{

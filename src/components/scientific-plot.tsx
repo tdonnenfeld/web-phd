@@ -3,7 +3,8 @@ import {useEffect,useMemo,useRef,useState} from "react";
 type Row=Record<string,string|number|null>;
 const colors=["#89b4fa","#f38ba8","#a6e3a1","#fab387","#cba6f7","#94e2d5","#f9e2af","#74c7ec"];
 export function ScientificPlot({tables}:{tables:Record<string,Row[]>}){
- const [table,setTable]=useState("metrics"),[x,setX]=useState("bps"),[y,setY]=useState("normalized_mse"),[group,setGroup]=useState("sample"),[stage,setStage]=useState("Reconstruction"),[sample,setSample]=useState(""),[ratio,setRatio]=useState(""),[logX,setLogX]=useState(false),[logY,setLogY]=useState(true),[lines,setLines]=useState(true),[hover,setHover]=useState("");
+ const initial=tables.rd?"rd":tables.metrics?"metrics":Object.keys(tables)[0]??"";
+ const [table,setTable]=useState(initial),[x,setX]=useState(initial==="rd"?"bps":"bps"),[y,setY]=useState(initial==="rd"?"psnr_db":"normalized_mse"),[group,setGroup]=useState(initial==="rd"?"codec":"sample"),[stage,setStage]=useState(initial==="metrics"?"Reconstruction":""),[sample,setSample]=useState(""),[ratio,setRatio]=useState(""),[logX,setLogX]=useState(false),[logY,setLogY]=useState(initial==="metrics"),[lines,setLines]=useState(true),[hover,setHover]=useState("");
  const canvas=useRef<HTMLCanvasElement>(null);
  const rows=useMemo(()=>(tables[table]??[]).map(r=>({...r,rmse:typeof r.mse==="number"?Math.sqrt(r.mse):null,normalized_rmse:typeof r.normalized_mse==="number"?Math.sqrt(r.normalized_mse):null,dynamic_range:typeof r.reference_max==="number"&&typeof r.reference_min==="number"?r.reference_max-r.reference_min:null} as Row)),[tables,table]);
  const keys=[...new Set(rows.flatMap(r=>Object.keys(r).filter(k=>typeof r[k]==="number")))];
