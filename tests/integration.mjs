@@ -5,7 +5,7 @@ import {setTimeout as sleep} from "node:timers/promises";
 const origin=process.env.TEST_ORIGIN??"http://127.0.0.1:3100";
 const auth={"Remote-User":"tester"};
 const marker="CI-smoke-"+randomUUID();
-let id,linkId,experimentId,literatureId;
+let id,linkId,literatureId;
 async function call(path,{method="GET",body,authenticated=true}={}){
   const response=await fetch(origin+path,{method,headers:{...(authenticated?auth:{}),...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,redirect:"manual"});
   let result;try{result=await response.json();}catch{result=null;}
@@ -81,36 +81,18 @@ try{
   const taskCreated=await call("/api/vikunja",{method:"POST",body:{action:"create",projectId:7,title:"CI task"}});assert.equal(taskCreated.status,200,JSON.stringify(taskCreated));assert.equal(taskCreated.result.id,102);
   const taskUpdated=await call("/api/vikunja",{method:"POST",body:{action:"update",id:102,title:"CI task",done:true}});assert.equal(taskUpdated.status,200);assert.equal(taskUpdated.result.done,true);
   console.log("PASS: Vikunja read/create/complete against mocked API");
-  const before=await call("/api/experiments");
-  assert.equal(before.status,200,JSON.stringify(before));
-  const denied=await call("/api/experiments",{method:"POST",body:{title:"Invalid",description:"",sourceType:"github",repository:"other/private",sourcePath:"README.md"}});
-  assert.equal(denied.status,400,"Unapproved GitHub repository must be rejected");
-  const invalidNote=await call("/api/experiments",{method:"POST",body:{title:"Invalid",description:"",sourceType:"obsidian",sourcePath:"obsidian:../../etc/passwd"}});
-  assert.equal(invalidNote.status,400,"Invalid Obsidian note must be rejected");
-  const createdExperiment=await call("/api/experiments",{method:"POST",body:{title:marker+" experiment",description:"Compare reconstructed MSE",sourceType:"obsidian",sourcePath:obsidian.id}});
-  assert.equal(createdExperiment.status,201,JSON.stringify(createdExperiment));
-  experimentId=createdExperiment.result.id;
-  assert.equal(createdExperiment.result.sourceType,"obsidian");
-  const listed=await call("/api/experiments");assert.equal(listed.status,200);
-  assert(listed.result.experiments.some(e=>e.id===experimentId),"Experiment was not persisted");
-  const report=await call("/api/experiment-sources/content?type=obsidian&id="+encodeURIComponent(obsidian.id));
-  assert.equal(report.status,200);assert(report.result.content.includes("MSE improved."));
-  console.log("PASS: experiment creation from Obsidian, persistence, source rendering and allowlist validation");
+  const listed=await call("/api/experiments");
+  assert.equal(listed.status,200);
+  assert(listed.result.experiments.some(e=>e.id==="E12"),"Static padding experiment must be present");
+  const denied=await call("/api/experiments",{method:"POST",body:{title:"Invalid"}});
+  assert.equal(denied.status,405,"Runtime experiment creation is disabled");
+  const deleted=await call("/api/experiments/E12",{method:"DELETE",body:{confirm:true}});
+  assert.equal(deleted.status,404,"Runtime experiment deletion is disabled");
+  console.log("PASS: fixed experiment catalogue is read-only");
   const activity=await call("/api/activity?month=2026-11");assert.equal(activity.status,200);assert(activity.result.some(x=>x.source==="vikunja"),"Vikunja activity absent");assert(!activity.result.some(x=>x.id==="vikunja:task:201"),"Unrelated tasks must be excluded from calendar activity");assert(!activity.result.some(x=>x.source==="mlflow"),"MLflow should be disconnected");
   console.log("PASS: combined calendar activity feed");
-  const unconfirmed=await call("/api/experiments/"+experimentId,{method:"DELETE"});
-  assert.equal(unconfirmed.status,400,"Unconfirmed deletion must be rejected");
-  const rejected=await call("/api/experiments/"+experimentId,{method:"DELETE",body:{confirm:false}});
-  assert.equal(rejected.status,400,"Explicitly declined deletion must be rejected");
-  assert((await call("/api/experiments")).result.experiments.some(e=>e.id===experimentId),"Rejected deletion must preserve experiment");
-  const deleted=await call("/api/experiments/"+experimentId,{method:"DELETE",body:{confirm:true}});
-  assert.equal(deleted.status,200,JSON.stringify(deleted));
-  assert(!(await call("/api/experiments")).result.experiments.some(e=>e.id===experimentId),"Confirmed deletion must remove experiment");
-  experimentId=undefined;
-  console.log("PASS: experiment deletion requires explicit confirmation");
 } finally {
   if(literatureId){const result=await call("/api/literature/"+literatureId,{method:"DELETE"});assert.equal(result.status,200);}
-  if(experimentId){const result=await call("/api/experiments/"+experimentId,{method:"DELETE",body:{confirm:true}});assert.equal(result.status,200);}
   if(linkId){const result=await call("/api/links/"+linkId,{method:"DELETE"});assert.equal(result.status,200);}
   if(id){const result=await call("/api/journal/"+id,{method:"DELETE"});assert.equal(result.status,200);const check=await call("/api/journal?month=2026-11");assert(!check.result.some(e=>e.id===id),"Test entry leaked");}
   console.log("PASS: journal and link cleanup");
