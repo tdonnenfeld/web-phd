@@ -1,11 +1,13 @@
 import "server-only";
 import {obsidianDailyEntries} from "@/lib/obsidian-daily";
 import path from "node:path";
+import {findingsCatalog} from "@/lib/findings-catalog";
 
 export const experimentRepos=["tdonnenfeld/tomo-compression","tdonnenfeld/phd-experiments"] as const;
 export const historicalRepos=["tdonnenfeld/tomo-mct-pipeline","tdonnenfeld/volcomp","tdonnenfeld/codecomp"] as const;
 export type ExperimentSourceType="github"|"obsidian";
 export const resultCandidates=["results/results.md","results.md","README.md"] as const;
+export function candidatePaths(repo:string){return [...new Set([...resultCandidates,...(findingsCatalog.find(group=>group.repo===repo)?.documents.map(d=>d.path)??[])])];}
 
 export function allowedRepo(repo:string):boolean{return [...experimentRepos,...historicalRepos].some(r=>r===repo);}
 export function validRepoPath(p:string):boolean{
