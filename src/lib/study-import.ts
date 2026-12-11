@@ -3,6 +3,7 @@ import {constants} from "node:fs";
 import {join} from "node:path";
 import {db} from "@/lib/db";
 import {parseStudy} from "@/lib/study-metrics";
+import {parseScientificCsv} from "@/lib/scientific-csv";
 import type {Prisma} from "@prisma/client";
 import {importProjectionStudy,projectionStudyId} from "@/lib/projection-study-import";
 const names=["metrics","propagation","timings","slices"] as const;
@@ -10,11 +11,7 @@ async function read(path:string){
  const f=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
  try{const s=await f.stat();if(!s.isFile()||s.size>12*1024*1024)throw Error("Invalid study file size");return await f.readFile("utf8");}finally{await f.close();}
 }
-export function table(csv:string){
- const [head,...lines]=csv.trim().split(/\r?\n/);const keys=head.split(",");
- if(new Set(keys).size!==keys.length||keys.some(k=>!/^\w+$/.test(k)))throw Error("Invalid CSV headers");
- return lines.filter(Boolean).map(line=>{const cells=line.split(",");if(cells.length!==keys.length)throw Error("Invalid CSV row");return Object.fromEntries(keys.map((k,i)=>{const v=cells[i];return [k,v===""?null:Number.isFinite(Number(v))?Number(v):v];}));});
-}
+export const table = parseScientificCsv;
 async function importImages(dir:string){
  const images:Record<string,{local:true;size:number}>={};
  const root=join(dir,"examples");
