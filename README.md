@@ -1,69 +1,49 @@
-# PhD Research Hub
+# PhD research notebook
 
-Private, self-hosted research journal and activity dashboard for a PhD in synchrotron tomography compression.
+Private research notebook at https://phd.les12.fr.
 
-**Destination:** https://phd.les12.fr · **Authentication:** Authelia via Traefik
+## Daily workflow
 
-## Implemented
+1. Write a dated note in the Journal or in your Obsidian PhD vault.
+2. Run an experiment from phd-experiments, locally, on Palma or with Slurm.
+3. Save its CSV measurements, figures and provenance in a result directory.
+4. Copy the completed result directory to the Palma results mount if necessary.
+5. Open Results and click Import local results.
+6. Link the stored study ID in src/lib/experiment-catalogue.ts if it belongs to a main experiment.
+7. Update the scientific findings Markdown in phd-experiments when conclusions change.
 
-- Responsive Next.js dashboard and navigation.
-- Journal with daily, ISO-weekly and monthly views: read-only Obsidian daily notes plus existing PostgreSQL journal entries and resource links.
-- Research calendar with filters for journal/GitHub/Vikunja.
-- GitHub read-only commits, PRs, issues and releases, selected via GITHUB_REPOS.
-- Vikunja task reading, creation and completion for the `PhD` project, with show/hide completed and sorting controls.
-- Editable Literature table: spreadsheet-style sorting, search, inline cells, CSV import/export, and PostgreSQL persistence.\n- Fixed scientific experiment catalogue, Git reports and database-backed results.
-- In-app journal resource linking (Git commit SHA, Obsidian note, Vikunja task) and ResourceLink API.
-- Quartz reverse-proxy route at /knowledge/, plus opt-in approved-vault build helper (requires a configured Quartz checkout).
-- Docker Compose deployment and Authelia perimeter protection.
+See [manual workflow](docs/manual-workflow.md) for examples. The website does not launch jobs, discover GitHub artifacts or create experiment definitions at runtime.
 
-## Quick start
+## Files to read
 
-See [deployment guide](docs/deployment.md) and [architecture](docs/architecture.md).
+| File | Purpose |
+|---|---|
+| src/lib/experiment-catalogue.ts | Main scientific experiments and pinned reports |
+| src/components/journal.tsx | Dated notes |
+| src/components/study-explorer.tsx | Stored numerical results and figures |
+| src/lib/study-import.ts | Explicit local result import |
+| src/lib/projection-study-import.ts | Projection and historical result import |
+| prisma/schema.prisma | Existing database records |
 
-For local development, copy .env.example to .env, set DATABASE_URL and DEV_AUTH_BYPASS=true, then:
+The homepage is the journal. Results are stored in PostgreSQL; old runs are available in Results / Archived runs. Markdown findings remain in Git. Obsidian is read-only in the website. Tasks, calendar, code and Quartz notes are secondary links.
+
+## Run locally
+
+Copy .env.example to .env and configure a development PostgreSQL database.
+Use DEV_AUTH_BYPASS=true only for local development.
 
 ```bash
 npm install
-npx prisma db push
+npx prisma migrate deploy
 npm run dev
 ```
 
-For production, create dedicated PostgreSQL databases, configure .env and run:
+For production, see [deployment](docs/deployment.md). Keep Authelia, PostgreSQL and the configured storage mounts. Never commit credentials or raw scientific data.
 
-```bash
-docker compose --env-file .env -f infrastructure/compose.yml up -d --build
-```
+## Storage
 
-## Scope and limitations
+Back up PostgreSQL and PHD_ARTIFACTS_DIR. Preserve the completed result folders under PHD_RESULTS_DIR, including local previews. Existing ResearchExperiment, ExperimentRun, PalmaLaunch and dataset records remain in the database for provenance; they are not used to schedule work. Existing migration history is retained.
 
-This is an **MVP**, not a finished full integration suite. It needs credentials, live API verification, and production hardening. Quartz content is deliberately not automatically published to avoid exposing unintended Obsidian notes. The on-demand GitHub activity importer currently fetches at most one page per resource category; long-term history will require persistent backfill and pagination. Vikunja API requests should be validated against the version deployed on your host.
+The PhD Obsidian vault is mounted read-only using OBSIDIAN_DAILY_DIR. Daily files must be named YYYY-MM-DD.md. Edit them in Obsidian, or create a separate entry in the web journal. Do not copy the same note into both.
 
-Do not commit credentials, scientific data, or proprietary ALBA datasets.
-
-## Obsidian daily journal
-
-The journal reads `YYYY-MM-DD.md` files recursively from the **PhD** Obsidian vault, including subfolders such as `Daily Notes/`. Markdown content and an optional YAML frontmatter `title:` appear as day entries in the Journal, calendar and homepage chronology. Frontmatter is stripped from the rendered body; files are read on demand rather than copied to PostgreSQL.
-
-Set `OBSIDIAN_DAILY_DIR` to the vault directory **inside the web container**. On `palma`, the VPS Ansible Compose override mounts only `/opt/services/shared/obsidian/vaults/PhD` at `/mnt/obsidian-phd:ro` and sets `OBSIDIAN_DAILY_DIR=/mnt/obsidian-phd`. No other Obsidian vault is mounted in the app.
-
-Obsidian entries are **read-only** in web-phd: edit them in Obsidian. The existing PostgreSQL journal remains available for earlier entries and new in-app notes; nothing is migrated, overwritten or deleted. If `OBSIDIAN_DAILY_DIR` is unset, the journal works as before. Daily files should be named exactly `YYYY-MM-DD.md` and must be within the mounted PhD vault. Dotfolders, `private/`, `templates/`, symlinks, and files over 200 KB are ignored.
-
-Tasks default to hiding completed items and sorting by earliest due date. Sorting, including date descending, title, status, and newest-first, is client-side and does not change Vikunja data.
-
-## Research pages
-
-- `/experiments`: scientific definitions in `src/lib/experiment-catalogue.ts`.
-- `/findings`: pinned Markdown reports from the same catalogue.
-- `/results`: stored study tables, figures, CSV export and historical run comparison.
-- Local result import is explicit. It does not create experiment definitions.
-
-The web app is a reader of scientific evidence, not the experiment scheduler. Use phd-experiments and its scripts for execution. Existing runner APIs and database history remain for compatibility.
-
-## Literature spreadsheet
-Visit `/literature` and choose **Import CSV**. The supplied semicolon-delimited bibliography has six columns: `Paper;Authors;Year;Journal;Image type;Notes`. The importer preserves multiline notes verbatim, accepts UTF-8/BOM, skips empty rows and prevents duplicate imports by matching paper title, authors and year. Imported and edited records live in the private `phd_hub` PostgreSQL database. **The CSV content is intentionally not committed to the public GitHub repository.** Click a cell to edit, press Enter or blur to save, and use CSV export for a backup.
-
-Back up the database before deploying the `LiteraturePaper` Prisma migration.
-
-## Repository consolidation
-
-Active repositories: `tomo-compression` (science), `phd-experiments` (execution), `web-phd` (hub). Keep legacy repositories and token read access for historical experiment provenance. Set production `GITHUB_REPOS=tdonnenfeld/web-phd,tdonnenfeld/tomo-compression,tdonnenfeld/phd-experiments` in deployment configuration. New Palma launches use the unified backend; historical legacy runs remain importable.
+The active repositories are tomo-compression (scientific implementation), phd-experiments (execution and findings), and web-phd (notebook). Keep older repositories for historical evidence.

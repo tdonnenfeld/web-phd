@@ -1,13 +1,11 @@
-# Read this first
+# Keep the notebook simple
 
-The scientific definition of an experiment is a plain object in src/lib/experiment-catalogue.ts.
-The Results page reads PostgreSQL; StudyExplorer shows one stored study at a time.
-ScientificPlot is the generic numerical plot. RDCurves is the specialized reconstruction RD view.
-GitReport displays a pinned Markdown document. It never writes to Git.
+Journal first. Fixed experiment catalogue. Stored results. Markdown findings.
+The web app is not an experiment scheduler or generic artifact discovery platform.
+Use direct scripts in phd-experiments for execution.
 
-Result import is separate from display. study-import.ts and projection-study-import.ts validate and store results.
-Existing run and Palma APIs remain for historical compatibility. Do not build a new scheduler in the web app.
-Do not delete database tables or weaken path, checksum, authentication or size checks just to shorten code.
-
-Prefer ordinary named functions, direct conditionals, small modules with one purpose, and readable formatting.
-Avoid registry-of-registries, runtime plugin discovery, premature generalization and multiple UI implementations of the same view.
+Prefer named functions, readable formatting, explicit parameters and ordinary control flow.
+Keep existing data, provenance, authentication, path validation and checksum verification.
+Avoid new frameworks, automated interpretation, duplicated plotting components and runtime registries.
+Add an experiment by editing one catalogue entry.
+Document a manual command for each new workflow.
