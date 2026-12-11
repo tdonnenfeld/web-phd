@@ -11,7 +11,7 @@ Private, self-hosted research journal and activity dashboard for a PhD in synchr
 - Research calendar with filters for journal/GitHub/Vikunja.
 - GitHub read-only commits, PRs, issues and releases, selected via GITHUB_REPOS.
 - Vikunja task reading, creation and completion for the `PhD` project, with show/hide completed and sorting controls.
-- Editable Literature table: spreadsheet-style sorting, search, inline cells, CSV import/export, and PostgreSQL persistence.\n- Research experiment register: create records from Obsidian daily notes or selected private GitHub repository Markdown reports, with pinned commit refs and on-demand figure display.
+- Editable Literature table: spreadsheet-style sorting, search, inline cells, CSV import/export, and PostgreSQL persistence.\n- Fixed scientific experiment catalogue, Git reports and database-backed results.
 - In-app journal resource linking (Git commit SHA, Obsidian note, Vikunja task) and ResourceLink API.
 - Quartz reverse-proxy route at /knowledge/, plus opt-in approved-vault build helper (requires a configured Quartz checkout).
 - Docker Compose deployment and Authelia perimeter protection.
@@ -50,13 +50,14 @@ Obsidian entries are **read-only** in web-phd: edit them in Obsidian. The existi
 
 Tasks default to hiding completed items and sorting by earliest due date. Sorting, including date descending, title, status, and newest-first, is client-side and does not change Vikunja data.
 
-## Source-linked experiment register
+## Research pages
 
-The /experiments section replaces MLflow. Each experiment stores a title, interpretation, source kind, source file and (for GitHub) the commit SHA captured at creation. The original Markdown stays in the repository or in the read-only PhD Obsidian vault. A private server-side GitHub API adapter displays Markdown plus relative PNG/JPEG/WebP figures, using the configured read-only GITHUB_TOKEN; the browser never receives the token. New sources use `tdonnenfeld/tomo-compression` and `tdonnenfeld/phd-experiments`. Historical pinned sources in `tomo-mct-pipeline`, `volcomp` and `codecomp` remain readable.
+- `/experiments`: scientific definitions in `src/lib/experiment-catalogue.ts`.
+- `/findings`: pinned Markdown reports from the same catalogue.
+- `/results`: stored study tables, figures, CSV export and historical run comparison.
+- Local result import is explicit. It does not create experiment definitions.
 
-For the pipeline, the documented report path is `results/results.md`; `volcomp` documents generated plots such as `rate_distortion.png` and `slice_metrics.png`. At present, **neither repository commits its generated results in GitHub**. To display these reports and graph files within the web app, commit the selected `results.md` and its referenced PNGs to the corresponding private repository, ideally under a dedicated run folder. Until then, you can create an experiment from a committed README or a daily Obsidian note. This registration does not rerun compression or import local Slurm outputs automatically.
-
-The experiment registry is PostgreSQL-backed, and its schema is migrated on startup. Back up the `phd_hub` database before applying migrations. The app no longer needs `MLFLOW_URL`, an MLflow Docker service or an MLflow database; existing MLflow data should be retained/backed up separately rather than deleted.
+The web app is a reader of scientific evidence, not the experiment scheduler. Use phd-experiments and its scripts for execution. Existing runner APIs and database history remain for compatibility.
 
 ## Literature spreadsheet
 Visit `/literature` and choose **Import CSV**. The supplied semicolon-delimited bibliography has six columns: `Paper;Authors;Year;Journal;Image type;Notes`. The importer preserves multiline notes verbatim, accepts UTF-8/BOM, skips empty rows and prevents duplicate imports by matching paper title, authors and year. Imported and edited records live in the private `phd_hub` PostgreSQL database. **The CSV content is intentionally not committed to the public GitHub repository.** Click a cell to edit, press Enter or blur to save, and use CSV export for a backup.
