@@ -2,7 +2,6 @@ import {createHash,randomUUID} from "node:crypto";
 import {mkdir,open,rename,rm,writeFile} from "node:fs/promises";
 import {constants} from "node:fs";
 import {join} from "node:path";
-import {safePath} from "@/lib/run-bundle";
 
 function root(){
   const dir=process.env.PHD_ARTIFACTS_DIR;
@@ -26,14 +25,6 @@ export async function storeArtifact(data:Buffer|Uint8Array){
     await rename(temp,path);
   }finally{await rm(temp,{force:true});}
   return {digest,size:data.byteLength};
-}
-export async function storeRunFiles(files:Map<string,Buffer>){
-  const records=[];
-  for(const [path,data] of files){
-    if(!safePath(path))throw Error("Invalid artifact path");
-    records.push({path,...await storeArtifact(data)});
-  }
-  return records;
 }
 export async function readArtifact(digest:string,size:number){
   if(!Number.isSafeInteger(size)||size<0||size>12*1024*1024)throw Error("Invalid artifact size");
