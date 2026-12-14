@@ -1,10 +1,9 @@
 const sections = [
-  ["/", "Journal"],
+  ["/", "Home"],
   ["/experiments", "Experiments"],
-  ["/results", "Results"],
-  ["/findings", "Findings"],
-  ["/datasets", "Datasets"],
+  ["/journal", "Journal"],
   ["/literature", "Literature"],
+  ["/repositories", "Code"],
 ];
 
 export function AppShell({children}: {children: React.ReactNode}) {
@@ -17,9 +16,6 @@ export function AppShell({children}: {children: React.ReactNode}) {
         </nav>
       </header>
       <main className="workbench-content">{children}</main>
-      <footer className="workbench-content muted small">
-        <a href="/knowledge/">Obsidian notes</a> · <a href="/repositories">Code</a> · <a href="/tasks">Tasks</a> · <a href="/calendar">Calendar</a>
-      </footer>
     </div>
   );
 }
