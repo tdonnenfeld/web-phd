@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {experiments,matchesStudy,researchDocuments} from "../src/lib/experiment-catalogue.ts";
+import {experiments,matchesStudy,researchDocuments,studies,studyExperiments} from "../src/lib/experiment-catalogue.ts";
 test("stable scientific experiment identities and pinned reports",()=>{
  assert.equal(new Set(experiments.map(e=>e.id)).size,experiments.length);
  assert.ok(experiments.some(e=>e.id==="E12"));
@@ -11,4 +11,12 @@ test("match explicit studies and projection acquisition kind",()=>{
  assert.ok(matchesStudy(dark,{id:"historical-tomo2d",metadata:{}}));
  assert.ok(matchesStudy(dark,{id:"projection-1-1",metadata:{study:"projection-rd",manifest:{parameters:{kind:"darks"}}}}));
  assert.equal(matchesStudy(dark,{id:"projection-2-1",metadata:{study:"projection-rd",manifest:{parameters:{kind:"flats"}}}}),false);
+});
+
+test("four studies cover every active experiment exactly once",()=>{
+ assert.equal(studies.length,4);
+ assert.ok(!experiments.some(e=>["E03","E13"].includes(e.id)));
+ const ids=studies.flatMap(study=>studyExperiments(study).map(e=>e.id));
+ assert.equal(ids.length,experiments.length);
+ assert.deepEqual([...ids].sort(),experiments.map(e=>e.id).sort());
 });
