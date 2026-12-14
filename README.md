@@ -14,6 +14,8 @@ Private research notebook at https://phd.les12.fr.
 
 See [manual workflow](docs/manual-workflow.md) for examples. The website does not launch jobs, discover GitHub artifacts or create experiment definitions at runtime.
 
+The retrospective weekly history is a single editable Markdown file: `research/history.md`, displayed at `/history`. Continue writing normal dated journal entries; the retrospective does not create duplicate database entries.
+
 ## Files to read
 
 | File | Purpose |
