@@ -25,7 +25,7 @@ See [manual workflow](docs/manual-workflow.md) for examples. The website does no
 | src/lib/projection-study-import.ts | Projection and historical result import |
 | prisma/schema.prisma | Existing database records |
 
-The homepage is the journal. Results are stored in PostgreSQL; old runs are available in Results / Archived runs. Markdown findings remain in Git. Obsidian is read-only in the website. Tasks, calendar, code and Quartz notes are secondary links.
+The five primary pages are Home, Experiments, Journal, Literature and Code. The Journal displays daily notes only; historical weekly and monthly database entries are retained. Results are stored in PostgreSQL; old runs are available in Results / Archived runs. Markdown findings remain in Git. Obsidian is read-only in the website. Other pages remain available by direct URL for historical access, but are not in navigation.
 
 ## Run locally
 
