@@ -13,7 +13,7 @@ export default async function ExperimentsPage() {
   return (
     <>
       <h1>Research studies</h1>
-      <p>Five scientific questions from the first three months of the PhD. Original experiment IDs and evidence are retained below each study.</p>
+      <p>Four scientific questions from the first three months of the PhD. Original experiment IDs and evidence are retained below each study.</p>
       {studies.map(study => {
         const members = studyExperiments(study);
         return (

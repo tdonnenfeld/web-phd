@@ -53,3 +53,7 @@ Evidence: [major runs](https://github.com/tdonnenfeld/phd-experiments/blob/a7070
 
 ## 2026-W51 · 14 December (partial week)
 Retrospective journal reconstruction and maintenance simplification. Next scientific work: verify slab representativity at matched achieved rates and geometry, and validate padding decomposition across samples. These are planned questions, not completed findings.
+
+## Deferred exploratory work
+
+[Grating interferometry and phase retrieval notes](https://github.com/tdonnenfeld/web-phd/blob/main/research/notes/grating-interferometry.md). These are retained as notes, not active studies.

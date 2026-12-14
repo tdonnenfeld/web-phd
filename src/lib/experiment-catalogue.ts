@@ -28,7 +28,6 @@ export const experiments:ExperimentDefinition[]=[
  {id:"E01e",title:"Inter-frame prediction",question:"Does previous-frame prediction reduce entropy?",reports:[historical],studyKind:"characterize",studyIds:["historical-tomo2d"],historicalTable:"prediction"},
  {id:"E02a",title:"HEVC compression",question:"Can video coding exploit angular redundancy?",reports:[historical],studyKind:"hevc-rd",studyIds:["historical-tomo2d"],historicalTable:"rd"},
  {id:"E02b",title:"Independent / MCT / HEVC comparison",question:"How do spatial and angular coding profiles compare?",reports:[historical],studyIds:["historical-tomo2d"],historicalTable:"rd"},
- {id:"E03",title:"Grating interferometry",question:"How much phase-step information can Fourier truncation retain?",reports:[historical],studyKind:"phase-stepping",studyIds:["historical-tomo2d"],historicalTable:"gi"},
  {id:"E04",title:"Full acquisition roundtrip",question:"How does compression behave across the entire acquisition?",reports:[doc("Roundtrip protocol","tdonnenfeld/codecomp","results.md"),index]},
  {id:"E05",title:"Volume comparison",question:"How does projection compression affect reconstructed volumes?",reports:[doc("Volume comparison protocol","tdonnenfeld/volcomp","results.md"),index],studyIds:["volume-analysis-736"]},
  {id:"E06",title:"Stage error propagation",question:"How does distortion evolve across the reconstruction pipeline?",reports:[reconstruction,index],runIds:["748_2"]},
@@ -38,7 +37,6 @@ export const experiments:ExperimentDefinition[]=[
  {id:"E10",title:"Normalization ablation",question:"How sensitive is reconstruction to flatfield normalization?",reports:[findings,index],runIds:["46648066262"]},
  {id:"E11",title:"ENDOR reference validation",question:"Does the independent ALBA reference agree with batched reconstruction?",reports:[findings,index],runIds:["680","736"],studyIds:["volume-analysis-736"]},
  {id:"E12",title:"Padding ablation",question:"How much reconstruction distortion comes from the extrapolated detector boundary?",reports:[index],runIds:["48409525720"]},
- {id:"E13",title:"Phase retrieval",question:"How does phase retrieval affect compression error? Original evidence is not yet verified.",reports:[index]},
  {id:"E14",title:"Calibrated propagation",question:"How does error propagate using calibrated geometry and advanced normalization?",reports:[findings,reconstruction],studyIds:["calibrated-propagation-47102742918-1"],runIds:["748_2","47102742918"]},
  {id:"E15",title:"Codec baselines",question:"Compare independent, stacked and MCT compression at matched achieved rates.",reports:[index]},
 ];
@@ -51,7 +49,7 @@ export function matchesStudy(e:ExperimentDefinition,s:{id:string;metadata:unknow
  return !expected[e.id]||kind===expected[e.id];
 }
 
-/** Five scientific questions; original experiment IDs remain stable evidence anchors. */
+/** Four scientific questions; original experiment IDs remain stable evidence anchors. */
 export const studies = [
   {
     id: "S01",
@@ -84,14 +82,6 @@ export const studies = [
     question: "Can the pipeline and smaller detector slabs represent full ALBA acquisitions?",
     summary: "Independent ENDOR reference, COR and normalization sensitivity, backend agreement and slab representativity. Reference equivalence and matched-rate slab validation remain open.",
     members: ["E07", "E08", "E09", "E10", "E11"],
-  },
-  {
-    id: "S05",
-    title: "Grating interferometry compression",
-    period: "October–November 2026",
-    question: "Can redundancy between phase steps be exploited?",
-    summary: "Fourier truncation gives preliminary scalar-count reduction, not a measured compressed-file rate. Physical-channel fidelity and the phase-retrieval protocol require further work.",
-    members: ["E03", "E13"],
   },
 ];
 
