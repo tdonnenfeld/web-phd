@@ -54,7 +54,7 @@ jobs:
       - name: Check private HTTPS routes
         run: |
           set -euo pipefail
-          for path in / /journal /calendar /repositories /tasks /experiments /api/journal /knowledge/; do
+          for path in / /journal /repositories /literature /experiments /api/journal /knowledge/; do
             headers="$(mktemp)"
             code="$(curl --silent --show-error --retry 2 --max-time 15 -D "$headers" -o /dev/null -w '%{http_code}' "https://phd.les12.fr$path")"
             echo "$path => $code"
@@ -91,8 +91,6 @@ jobs:
       DEV_AUTH_BYPASS: "false"
       ALLOWED_USER: tester
       OBSIDIAN_DAILY_DIR: /tmp/phd-test-daily
-      VIKUNJA_URL: http://127.0.0.1:3999
-      VIKUNJA_TOKEN: test-token
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -101,16 +99,14 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx prisma generate
       - run: npx prisma migrate deploy
-      - name: Start mock integrations and app
+      - name: Start app
         run: |
           mkdir -p /tmp/phd-test-daily/Daily\ Notes
           printf -- "---\\ntitle: Reconstruction notes\\n---\\n## Results\\nMSE improved.\\n" > "/tmp/phd-test-daily/Daily Notes/2026-11-20.md"
-          node tests/mock-providers.mjs > /tmp/mock-providers.log 2>&1 &
           npm run dev -- -p 3100 > /tmp/phd-web.log 2>&1 &
-      - name: Test authenticated APIs, database and adapters
+      - name: Test authenticated APIs and database
         run: node tests/integration.mjs
       - name: Show server logs on failure
         if: failure()
         run: |
           tail -n 120 /tmp/phd-web.log || true
-          tail -n 100 /tmp/mock-providers.log || true

@@ -27,7 +27,7 @@ The retrospective weekly history is a single editable Markdown file: `research/h
 | src/lib/projection-study-import.ts | Projection and historical result import |
 | prisma/schema.prisma | Existing database records |
 
-The five primary pages are Home, Experiments, Journal, Literature and Code. The Journal displays daily notes only; historical weekly and monthly database entries are retained. Results are stored in PostgreSQL; old runs are available in Results / Archived runs. Markdown findings remain in Git. Obsidian is read-only in the website. Other pages remain available by direct URL for historical access, but are not in navigation.
+The five primary pages are Home, Experiments, Journal, Literature and Code. The Journal displays daily notes only; historical weekly and monthly database entries are retained. Results are stored in PostgreSQL; old runs are available in Results / Archived runs. Markdown findings remain in Git. Obsidian is read-only in the website. Results and historical datasets remain accessible by direct URL. The unused task/calendar integrations and journal resource-link editing have been removed; existing links and records are retained in PostgreSQL. Write new references as ordinary Markdown links.
 
 ## Run locally
 

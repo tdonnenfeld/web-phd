@@ -5,7 +5,7 @@ import {setTimeout as sleep} from "node:timers/promises";
 const origin=process.env.TEST_ORIGIN??"http://127.0.0.1:3100";
 const auth={"Remote-User":"tester"};
 const marker="CI-smoke-"+randomUUID();
-let id,linkId,literatureId;
+let id,literatureId;
 async function call(path,{method="GET",body,authenticated=true}={}){
   const response=await fetch(origin+path,{method,headers:{...(authenticated?auth:{}),...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,redirect:"manual"});
   let result;try{result=await response.json();}catch{result=null;}
@@ -46,15 +46,10 @@ try{
   assert.equal(obsidian.period,"DAY");
   assert.equal((await call("/api/journal?month=2026-12")).result.filter(e=>e.source==="obsidian").length,0);
   console.log("PASS: read-only Obsidian daily note appears in journal only for its month");
-  const changed=await call("/api/journal/"+id,{method:"PATCH",body:{date:"2026-11-18",title:marker+" updated",content:"Revised scientific interpretation",period:"WEEK"}});
+  const changed=await call("/api/journal/"+id,{method:"PATCH",body:{date:"2026-11-18",title:marker+" updated",content:"Revised scientific interpretation",period:"DAY"}});
   assert.equal(changed.status,200);
   assert.equal(changed.result.content,"Revised scientific interpretation");
   console.log("PASS: journal edit");
-  const linked=await call("/api/journal/"+id+"/links",{method:"POST",body:{source:"github",externalId:"a".repeat(40),label:"Reconstruction commit",url:"https://github.com/tdonnenfeld/web-phd/commit/"+"a".repeat(40)}});
-  assert.equal(linked.status,200,JSON.stringify(linked));linkId=linked.result.id;
-  const persisted=(await call("/api/journal?month=2026-11")).result.find(e=>e.id===id);
-  assert.equal(persisted.links[0].externalId,"a".repeat(40));
-  console.log("PASS: persistent journal-to-commit link");
   const csvText='Paper;Authors;Year;Journal;Image type;Notes\n"'+marker+'";"A. Example; B. Example";2026;"Journal";"Absorption CT";"Line one\nLine two; with delimiter"\n;;;;;\n';
   const imported=await call("/api/literature",{method:"POST",body:{action:"import",csv:csvText}});
   assert.equal(imported.status,200,JSON.stringify(imported));
@@ -75,12 +70,6 @@ try{
   const unauthLiterature=await call("/api/literature",{authenticated:false});
   assert.equal(unauthLiterature.status,401,"Unauthenticated bibliography must be private");
   console.log("PASS: CSV literature import, exact notes, deduplication, editing, and auth");
-  const tasks=await call("/api/vikunja");assert.equal(tasks.status,200,JSON.stringify(tasks));assert.equal(tasks.result.project.title,"PhD");assert.deepEqual(tasks.result.tasks.map(t=>t.id),[101],"Other-project tasks must never be returned");
-  const invalidCreate=await call("/api/vikunja",{method:"POST",body:{action:"create",projectId:8,title:"Do not create elsewhere"}});assert.notEqual(invalidCreate.status,200,"Writing to unrelated projects must be blocked");
-  const invalidUpdate=await call("/api/vikunja",{method:"POST",body:{action:"update",id:201,title:"Personal grocery shopping",done:true}});assert.notEqual(invalidUpdate.status,200,"Updating unrelated tasks must be blocked");
-  const taskCreated=await call("/api/vikunja",{method:"POST",body:{action:"create",projectId:7,title:"CI task"}});assert.equal(taskCreated.status,200,JSON.stringify(taskCreated));assert.equal(taskCreated.result.id,102);
-  const taskUpdated=await call("/api/vikunja",{method:"POST",body:{action:"update",id:102,title:"CI task",done:true}});assert.equal(taskUpdated.status,200);assert.equal(taskUpdated.result.done,true);
-  console.log("PASS: Vikunja read/create/complete against mocked API");
   const listed=await call("/api/experiments");
   assert.equal(listed.status,200);
   assert(listed.result.experiments.some(e=>e.id==="E12"),"Static padding experiment must be present");
@@ -89,11 +78,8 @@ try{
   const deleted=await call("/api/experiments/E12",{method:"DELETE",body:{confirm:true}});
   assert.equal(deleted.status,404,"Runtime experiment deletion is disabled");
   console.log("PASS: fixed experiment catalogue is read-only");
-  const activity=await call("/api/activity?month=2026-11");assert.equal(activity.status,200);assert(activity.result.some(x=>x.source==="vikunja"),"Vikunja activity absent");assert(!activity.result.some(x=>x.id==="vikunja:task:201"),"Unrelated tasks must be excluded from calendar activity");assert(!activity.result.some(x=>x.source==="mlflow"),"MLflow should be disconnected");
-  console.log("PASS: combined calendar activity feed");
 } finally {
   if(literatureId){const result=await call("/api/literature/"+literatureId,{method:"DELETE"});assert.equal(result.status,200);}
-  if(linkId){const result=await call("/api/links/"+linkId,{method:"DELETE"});assert.equal(result.status,200);}
   if(id){const result=await call("/api/journal/"+id,{method:"DELETE"});assert.equal(result.status,200);const check=await call("/api/journal?month=2026-11");assert(!check.result.some(e=>e.id===id),"Test entry leaked");}
-  console.log("PASS: journal and link cleanup");
+  console.log("PASS: journal cleanup");
 }
