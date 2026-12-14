@@ -50,3 +50,51 @@ export function matchesStudy(e:ExperimentDefinition,s:{id:string;metadata:unknow
  const expected:Record<string,string>={E01b:"darks",E01c:"flats",E01d:"projections"};
  return !expected[e.id]||kind===expected[e.id];
 }
+
+/** Five scientific questions; original experiment IDs remain stable evidence anchors. */
+export const studies = [
+  {
+    id: "S01",
+    title: "Characterization of tomography data",
+    period: "September–October 2026",
+    question: "Which redundancies can compression exploit?",
+    summary: "Historical entropy estimates show strong consecutive-frame redundancy in flats and projections, but not darkfields.",
+    members: ["E01a", "E01e"],
+  },
+  {
+    id: "S02",
+    title: "Compression of raw projections",
+    period: "October–November 2026",
+    question: "How do existing codecs exploit spatial and angular redundancy?",
+    summary: "The historical ten-frame comparison suggests a benefit from MCT at low nominal rates. Exact input and coding profiles still need replay validation.",
+    members: ["E01b", "E01c", "E01d", "E02a", "E02b", "E04"],
+  },
+  {
+    id: "S03",
+    title: "Compression error propagation through reconstruction",
+    period: "November–December 2026",
+    question: "How does raw projection distortion affect the reconstructed volume?",
+    summary: "The main thesis study: six-rate calibrated propagation, full-volume comparison, padding decomposition and codec baselines. Full sample 2 and slab results are recorded; numerical regression after refactoring remains pending.",
+    members: ["E05", "E06", "E12", "E14", "E15"],
+  },
+  {
+    id: "S04",
+    title: "Validation of experimental methodology",
+    period: "November–December 2026",
+    question: "Can the pipeline and smaller detector slabs represent full ALBA acquisitions?",
+    summary: "Independent ENDOR reference, COR and normalization sensitivity, backend agreement and slab representativity. Reference equivalence and matched-rate slab validation remain open.",
+    members: ["E07", "E08", "E09", "E10", "E11"],
+  },
+  {
+    id: "S05",
+    title: "Grating interferometry compression",
+    period: "October–November 2026",
+    question: "Can redundancy between phase steps be exploited?",
+    summary: "Fourier truncation gives preliminary scalar-count reduction, not a measured compressed-file rate. Physical-channel fidelity and the phase-retrieval protocol require further work.",
+    members: ["E03", "E13"],
+  },
+];
+
+export function studyExperiments(study: typeof studies[number]) {
+  return experiments.filter(experiment => study.members.includes(experiment.id));
+}
