@@ -14,7 +14,14 @@ All scientific pages are ordinary Markdown in `src/content/`.
 
 Add results directly to the relevant study Markdown. Put approved small figures in `public/figures/` and reference them with `![Caption](/figures/file.png)`. Never commit raw datasets, proprietary binaries or sensitive unpublished material without permission. Tables and code fences work. Commit and redeploy to publish.
 
-Journal and literature remain editable through the website and stored in PostgreSQL. Obsidian daily notes are read-only. There is no automatic scientific result import, plotting pipeline or GitHub report fetcher.
+Journal and literature remain editable through the website and stored in PostgreSQL. The Journal lists daily notes by month. Obsidian daily notes are read-only; the old Quartz publication service is no longer needed. There is no automatic scientific result import, plotting pipeline or GitHub report fetcher.
+
+## Source layout
+
+- `src/app/`: page routes, journal and literature UI/API, layout and one stylesheet.
+- `src/components/markdown-page.tsx`: the shared Markdown renderer.
+- `src/lib/`: database connection, dates, literature CSV validation and Obsidian reader.
+- `src/content/`: editable Markdown.
 
 ## Development
 

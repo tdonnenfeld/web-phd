@@ -16,16 +16,6 @@ async function untilReady(){
   throw Error("Next.js did not start or private route protection failed");
 }
 await untilReady();
-// Quartz uses relative URLs for index.css, scripts, and static/contentIndex.json.
-// The browser must land on /knowledge/index.html, not bare /knowledge.
-const knowledge = await fetch(origin+"/knowledge",{headers:auth,redirect:"manual"});
-assert.equal(knowledge.status,307,"Quartz homepage should redirect to a folder-aware URL");
-assert.equal(knowledge.headers.get("location"),"/knowledge/index.html");
-console.log("PASS: Quartz canonical URL preserves relative static asset paths");
-const folder = await fetch(origin+"/knowledge/PhD/",{headers:auth,redirect:"manual"});
-assert.notEqual(folder.status,308,"Next.js must preserve trailing slashes for Quartz folder pages");
-assert(!String(folder.headers.get("location")??"").includes("phd-quartz"),"Never expose internal Docker hostname");
-console.log("PASS: Quartz folder links are not stripped of their trailing slash");
 try{
   const blocked=await call("/api/journal",{authenticated:false});
   assert.equal(blocked.status,401,"Unauthenticated journal must be blocked");
@@ -46,6 +36,8 @@ try{
   assert.equal(obsidian.period,"DAY");
   assert.equal((await call("/api/journal?month=2026-12")).result.filter(e=>e.source==="obsidian").length,0);
   console.log("PASS: read-only Obsidian daily note appears in journal only for its month");
+  const invalidPeriod=await call("/api/journal",{method:"POST",body:{date:"2026-11-18",title:marker,content:"Not daily",period:"WEEK"}});
+  assert.equal(invalidPeriod.status,400);
   const changed=await call("/api/journal/"+id,{method:"PATCH",body:{date:"2026-11-18",title:marker+" updated",content:"Revised scientific interpretation",period:"DAY"}});
   assert.equal(changed.status,200);
   assert.equal(changed.result.content,"Revised scientific interpretation");
