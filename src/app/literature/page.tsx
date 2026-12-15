@@ -1,2 +1,5 @@
-import {LiteratureTable} from "@/components/literature-table";
-export default function LiteraturePage(){return <LiteratureTable/>;}
+import {MarkdownPage} from "@/components/markdown-page";
+
+export default function Literature() {
+  return <MarkdownPage file="literature.md"/>;
+}

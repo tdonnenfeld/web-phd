@@ -6,14 +6,12 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint .",
     "db:migrate": "prisma migrate deploy",
-    "db:dev": "prisma db push"
+    "db:results": "node --env-file-if-exists=.env scripts/results.mjs",
+    "db:export-notes": "node --env-file-if-exists=.env scripts/export-notes.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.9.0",
-    "date-fns": "^4.1.0",
-    "lucide-react": "^0.468.0",
     "next": "^15.3.3",
     "prisma": "^6.9.0",
     "react": "^19.0.0",

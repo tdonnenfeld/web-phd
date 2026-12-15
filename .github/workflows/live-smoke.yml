@@ -1,9 +1,6 @@
 name: Live deployment smoke test
 
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/live-smoke.yml"
   workflow_dispatch:
 
 permissions:
@@ -19,7 +16,7 @@ jobs:
         run: |
           set -euo pipefail
           origin="https://phd.les12.fr"
-          for path in / /journal /repositories /literature /experiments /api/journal /knowledge/; do
+          for path in / /journal /repositories /literature /experiments /results; do
             headers="$(mktemp)"
             status="$(curl --silent --show-error --max-time 15 --retry 2 --retry-delay 2 \
               -D "$headers" -o /dev/null -w "%{http_code}" \

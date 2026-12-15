@@ -14,6 +14,7 @@ COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/src/content ./src/content
+COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/next.config.ts ./next.config.ts
 EXPOSE 3000
 CMD ["sh","-c","npx prisma migrate deploy && npm run start"]

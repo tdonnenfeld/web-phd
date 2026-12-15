@@ -12,7 +12,6 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - run: npx prisma generate
       - run: node --test tests/content.test.mjs
       - run: npm run build
         env:
@@ -21,52 +20,7 @@ jobs:
           ALLOWED_USER: theo
 
 
-  quartz-nginx:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify Quartz folder and note rewrites without redirects
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/quartz-html/PhD"
-          printf '<!doctype html><title>Knowledge</title>' > "$RUNNER_TEMP/quartz-html/index.html"
-          printf '<!doctype html><title>PhD</title>' > "$RUNNER_TEMP/quartz-html/PhD/index.html"
-          printf '<!doctype html><title>Example</title>' > "$RUNNER_TEMP/quartz-html/PhD/example.html"
-          printf 'body{color:white}' > "$RUNNER_TEMP/quartz-html/index.css"
-          docker run -d --rm --name quartz-nginx-test \
-            -p 127.0.0.1:18080:80 \
-            -v "$PWD/infrastructure/nginx-quartz.conf:/etc/nginx/conf.d/default.conf:ro" \
-            -v "$RUNNER_TEMP/quartz-html:/usr/share/nginx/html/knowledge:ro" \
-            nginx:1.27-alpine
-          trap 'docker rm -f quartz-nginx-test >/dev/null 2>&1 || true' EXIT
-          docker exec quartz-nginx-test nginx -t
-          for path in /knowledge/ /knowledge/PhD /knowledge/PhD/ /knowledge/PhD/index.html /knowledge/PhD/example /knowledge/index.css; do
-            code="$(curl -sS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:18080$path")"
-            echo "$path => $code"
-            test "$code" = 200 || exit 1
-          done
 
-  production-smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check private HTTPS routes
-        run: |
-          set -euo pipefail
-          for path in / /journal /repositories /literature /experiments /api/journal /knowledge/; do
-            headers="$(mktemp)"
-            code="$(curl --silent --show-error --retry 2 --max-time 15 -D "$headers" -o /dev/null -w '%{http_code}' "https://phd.les12.fr$path")"
-            echo "$path => $code"
-            case "$code" in
-              301|302|303|307|308)
-                grep -qi '^location:.*auth.les12.fr' "$headers" || { echo 'Expected Authelia redirect'; exit 1; }
-                ;;
-              401|403) ;;
-              *) echo "Unexpected unauthenticated response: $code"; exit 1 ;;
-            esac
-            rm -f "$headers"
-          done
 
   integration:
     runs-on: ubuntu-latest
@@ -90,7 +44,6 @@ jobs:
       NODE_ENV: development
       DEV_AUTH_BYPASS: "false"
       ALLOWED_USER: tester
-      OBSIDIAN_DAILY_DIR: /tmp/phd-test-daily
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -101,8 +54,6 @@ jobs:
       - run: npx prisma migrate deploy
       - name: Start app
         run: |
-          mkdir -p /tmp/phd-test-daily/Daily\ Notes
-          printf -- "---\\ntitle: Reconstruction notes\\n---\\n## Results\\nMSE improved.\\n" > "/tmp/phd-test-daily/Daily Notes/2026-11-20.md"
           npm run dev -- -p 3100 > /tmp/phd-web.log 2>&1 &
       - name: Test authenticated APIs and database
         run: node tests/integration.mjs
