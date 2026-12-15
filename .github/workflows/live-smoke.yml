@@ -1,9 +1,6 @@
 name: Live deployment smoke test
 
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/live-smoke.yml"
   workflow_dispatch:
 
 permissions:
