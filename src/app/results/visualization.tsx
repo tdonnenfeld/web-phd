@@ -75,6 +75,29 @@ export default function Visualization({options,study}:{options:Options;study?:st
   const csv=()=>{const cell=(v:unknown)=>{let s=String(v??"");if(typeof v==="string"&&/^[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
     download([["x:"+x,"y:"+y,"sample","run_id","observation_id","dimensions"].map(cell).join(","),...plotted.map(p=>[p.x,p.y,p.sample,p.run,p.id,JSON.stringify(p.dimensions)].map(cell).join(","))].join("\n"),"text/csv","observations.csv");};
   const exportSvg=()=>{if(!svg.current)return;const copy=svg.current.cloneNode(true) as SVGSVGElement;copy.setAttribute("xmlns","http://www.w3.org/2000/svg");copy.setAttribute("width","960");copy.setAttribute("height",String(figureHeight));download(new XMLSerializer().serializeToString(copy),"image/svg+xml","observations.svg");};
+  const printGraph=()=>{
+    if(!svg.current)return;
+    const frame=document.createElement("iframe");
+    frame.title="Print scientific graph";
+    frame.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+    document.body.appendChild(frame);
+    const doc=frame.contentDocument, target=frame.contentWindow;
+    if(!doc||!target){frame.remove();return;}
+    doc.open();
+    doc.write('<!doctype html><html><head><title>Scientific graph</title><style>@page{size:A4 landscape;margin:12mm}body{font:12pt Arial,sans-serif;color:#222;margin:0}h1{font-size:18pt;margin:0 0 8px}p{font-size:10pt;margin:0 0 8px}svg{display:block;width:100%;height:auto;max-height:155mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body></body></html>');
+    doc.close();
+    const title=doc.createElement("h1");
+    title.textContent=figure?.title??name(y)+" vs "+name(x);
+    doc.body.appendChild(title);
+    const caption=doc.createElement("p");
+    caption.textContent=[study,figure?.description,stage&&"Stage: "+stage,ratio&&"Requested ratio: "+ratio,plotted.length+" plotted observations"].filter(Boolean).join(" · ");
+    doc.body.appendChild(caption);
+    const graph=doc.importNode(svg.current,true);
+    graph.querySelector("[data-chart-hover]")?.remove();
+    doc.body.appendChild(graph);
+    target.addEventListener("afterprint",()=>frame.remove(),{once:true});
+    target.requestAnimationFrame(()=>{target.focus();target.print();});
+  };
   const axisSelect=(value:string,change:(v:string)=>void)=><select value={value} onChange={e=>change(e.target.value)}><optgroup label="Dimensions">{options.dimensions.map(d=><option key={d} value={"dimension:"+d}>{d}</option>)}</optgroup><optgroup label="Metrics">{options.metrics.map(m=><option key={m} value={"metric:"+m}>{m}</option>)}</optgroup></select>;
   return <section style={{marginBottom:32}}>
     <h2>{figure?.title??"Visualization"}</h2>
@@ -112,7 +135,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
             {alternate(group[0])&&<path d={group.map(p=>`M${(px(p)-4).toFixed(2)} ${(py(p)-4).toFixed(2)}h8v8h-8z`).join(" ")} strokeWidth="1" fill="white"/>}
           </g>;
         })}
-        {hover&&<circle cx={px(hover)} cy={py(hover)} r="6" fill="none" stroke="#222"/>}
+        {hover&&<circle data-chart-hover="" cx={px(hover)} cy={py(hover)} r="6" fill="none" stroke="#222"/>}
         {visibleSamples.map((s,i)=><g key={s} transform={`translate(${left+(i%4)*210} ${489+Math.floor(i/4)*22})`}>
           <circle r="4" fill={color(s)}/><text x="12" y="4" fontSize="12" fill="#222">{s}</text>
         </g>)}
@@ -123,7 +146,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
         </g>)}
       </svg>
       <p style={{minHeight:24}}>{hover?`${hover.sample} · ${name(x)}=${hover.x} · ${name(y)}=${hover.y} · ${styleValue(hover)?styleValue(hover)+" · ":""}${hover.run}`:"Hover over a point for its value and run."}</p>
-      <button onClick={csv}>Export CSV</button>{" "}<button onClick={exportSvg}>Export SVG</button>
+      <button onClick={csv}>Export CSV</button>{" "}<button onClick={exportSvg}>Export SVG</button>{" "}<button type="button" onClick={printGraph}>Print graph</button>
     </>}
     </>}
   </section>;
