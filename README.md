@@ -16,11 +16,17 @@ Open http://localhost:3000 (Experiments). Markdown pages need no database.
 
 The weekly journal lives in `src/content/journal.md`. Add entries with headings like `## 2026-W52 · 21–27 December`. The sidebar groups weeks by their Monday's month, newest first; the newest entry is selected by default. Literature lives in `src/content/literature.md`: use `- **Status:** Read` or `- **Status:** Not read` under each paper heading. Missing status defaults to Not read. The sidebar groups read papers first.
 
+## Schemas
+
+The Schemas tab lists `.drawio` files automatically. For local development, put files in `data/schemas/` (ignored by Git). On Palma, use `/opt/services/phd-data/schemas/`, or configure `SCHEMAS_DIR` for the Compose bind mount. Files stay outside the public Git repository. The mounted directory is read-only in the web container. New files appear on page reload without rebuilding.
+
+The embedded read-only Draw.io viewer is loaded from `viewer.diagrams.net` by default; the diagram is passed in the URL fragment. Set `DRAWIO_VIEWER_URL` to a trusted self-hosted viewer if required for confidential diagrams. The browser needs access to the configured viewer.
+
 ## Numerical results
 
 Scientific observations are stored in PostgreSQL with extensible dimensions and
-execution provenance. Initialize with `npm run db:init`. The /results page
-queries across executions. See [scientific observations](docs/scientific-observations.md)
+execution provenance. Initialize with `npm run db:init`. The Data tab (`/data`) opens the visualizer directly. The `/results` page
+also includes the raw observations table and queries across executions. See [scientific observations](docs/scientific-observations.md)
 for the publishing format, historical CSV importer and explicit reset procedure.
 
 ## Existing data

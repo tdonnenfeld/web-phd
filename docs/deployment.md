@@ -21,3 +21,7 @@ without Authelia, with TLS and the application's bearer-token authentication.
 Mirror this route in external Ansible deployment if it manages Compose.
 Do not bypass Authelia for other routes. Without this router, the normal
 public URL still requires Authelia. See scientific-observations.md.
+
+## Private Draw.io schemas
+
+Create a directory on Palma (default: `/opt/services/phd-data/schemas`) and copy the Draw.io files there. Ensure the container can read them. The included Compose file mounts that directory read-only at `/app/data/schemas`. If external Ansible automation manages Compose, mirror this mount and `SCHEMAS_DIRECTORY` there. Set `SCHEMAS_DIR` in the Compose environment to override the host path.
