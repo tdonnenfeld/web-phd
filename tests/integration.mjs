@@ -30,6 +30,16 @@ try {
     const html=await response.text();
     assert(html.includes(title)&&html.includes("How to run"));
   }
+  const paperTitle = "TomoPy: A Framework for the Analysis of Synchrotron Tomographic Data";
+  const literature = await fetch(origin+"/literature?"+new URLSearchParams({paper:paperTitle}),{headers:auth});
+  assert.equal(literature.status,200);
+  const literatureHtml = await literature.text();
+  assert(literatureHtml.includes("Scientific papers"));
+  assert(literatureHtml.includes("Preprocessing, Reconstruction, Postprocessing"));
+  assert(literatureHtml.includes("2014"));
+  assert(!literatureHtml.includes("Lossless compression: typically"));
+  const fallback = await fetch(origin+"/literature?paper=missing",{headers:auth});
+  assert((await fallback.text()).includes("Lossless compression: typically"));
   const result=path.join(dir,"result.json");
   await writeFile(result,JSON.stringify({id:marker,metadata:{test:true},tables:{metrics:[{ratio:4,mse:0.123}]}}));
   run("results.mjs","add",result);
