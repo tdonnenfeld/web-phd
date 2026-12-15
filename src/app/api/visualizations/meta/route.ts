@@ -1,6 +1,11 @@
-import {visualizationOptions} from "@/lib/visualizations";
+import {compatibleVisualizationOptions,visualizationOptions} from "@/lib/visualizations";
 export const dynamic="force-dynamic";
-export async function GET(){
-  try{return Response.json(await visualizationOptions());}
-  catch(e){console.error(e);return Response.json({error:"Database unavailable"},{status:503});}
+export async function GET(request:Request){
+  try{
+    const params=new URL(request.url).searchParams;
+    return Response.json(params.has("x")?await compatibleVisualizationOptions(params):await visualizationOptions());
+  } catch(e){
+    if(e instanceof RangeError)return Response.json({error:e.message},{status:400});
+    console.error(e);return Response.json({error:"Database unavailable"},{status:503});
+  }
 }
