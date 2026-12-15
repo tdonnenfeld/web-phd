@@ -10,6 +10,9 @@ services:
     environment:
       NODE_ENV: production
       DEV_AUTH_BYPASS: "false"
+      SCHEMAS_DIRECTORY: /app/data/schemas
+    volumes:
+      - ${SCHEMAS_DIR:-/opt/services/phd-data/schemas}:/app/data/schemas:ro
     networks:
       - web
       - internal
