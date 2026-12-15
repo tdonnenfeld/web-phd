@@ -16,8 +16,8 @@ For local development DEV_AUTH_BYPASS=true is permitted; production ignores it.
 
 Set RESULTS_WRITE_TOKEN in the private environment and use the same token on
 the publishing machine. For local publishing, reach the private app port
-through an SSH tunnel or the private Docker network. For external publishing,
-configure a separate exact-path Traefik router for POST /api/observations
+through an SSH tunnel or the private Docker network. The included Compose configuration defines a separate exact-path POST router
 without Authelia, with TLS and the application's bearer-token authentication.
-Do not bypass Authelia for other routes. Until this router is configured,
-the normal public URL still requires Authelia. See scientific-observations.md.
+Mirror this route in external Ansible deployment if it manages Compose.
+Do not bypass Authelia for other routes. Without this router, the normal
+public URL still requires Authelia. See scientific-observations.md.
