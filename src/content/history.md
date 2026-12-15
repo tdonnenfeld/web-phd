@@ -56,4 +56,4 @@ Retrospective journal reconstruction and maintenance simplification. Next scient
 
 ## Deferred exploratory work
 
-[Grating interferometry and phase retrieval notes](https://github.com/tdonnenfeld/web-phd/blob/main/research/notes/grating-interferometry.md). These are retained as notes, not active studies.
+[Grating interferometry and phase retrieval notes](/notes/grating-interferometry). These are retained as notes, not active studies.
