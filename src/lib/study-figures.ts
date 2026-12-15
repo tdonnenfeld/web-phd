@@ -26,6 +26,14 @@ export const studyFigures = {
     order: ["projection","normalization","absorbance","padding","reconstruction"],
     description: "Stage-wise error normalized by each reference stage's squared intensity range, at a selected nominal compression ratio.",
   },
+  "S04.1": {
+    title: "Spatial representativeness of central slabs",
+    x: "dimension:rows", y: "metric:mse",
+    protocol: "spatial_representativeness", dimensions: {stage:"reconstruction", reference:"uncompressed_full"},
+    logX: false, logY: false, lines: true,
+    distinguish: "", ratio: "", yLabel:"Mean absolute relative MSE error (%)",
+    description: "Central slab MSE versus full-volume MSE after full-acquisition compression, averaged across selected nominal ratios within each source run.",
+  },
   S04: {
     title: "Reconstruction convergence with detector slab height",
     x: "dimension:variant", y: "metric:mse",
@@ -38,14 +46,14 @@ export const studyFigures = {
 } satisfies Record<string, {
   title:string; x:string; y:string; protocol:string; dimensions:Record<string,string>;
   logX:boolean; logY:boolean; lines:boolean; distinguish:string; ratio?:string;
-  order?:string[]; description:string;
+  order?:string[]; description:string; yLabel?:string;
 }>;
 
 export type StudyId = keyof typeof studyFigures;
 export type StudyFigure = {
   title:string; x:string; y:string; protocol:string; dimensions:Record<string,string>;
   logX:boolean; logY:boolean; lines:boolean; distinguish:string; ratio?:string;
-  order?:string[]; description:string;
+  order?:string[]; description:string; yLabel?:string;
 };
 export function getStudyFigure(id:string): StudyFigure | undefined {
   return Object.hasOwn(studyFigures,id) ? studyFigures[id as StudyId] : undefined;
