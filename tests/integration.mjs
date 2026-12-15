@@ -103,6 +103,14 @@ try {
   const result=await chart.json();
   assert.equal(result.points.filter(p=>p.run===marker||p.run===marker+"-second").length,2);
   assert(result.points.some(p=>p.x==="sample_0002"&&p.y===0.123&&p.run===marker));
+  const rd={run_id:marker+"-rd",metadata:{protocol:"projection_rd"},observations:[
+    {metric:"psnr_db",value:34.68,dimensions:{sample:"sample_0002",stage:"projection",variant:"full",reference:"original_selected_frames",codec:"mct",bps:0.248,requested_ratio:64}}
+  ]};
+  assert.equal((await post(rd)).status,200);
+  const rdQuery=new URLSearchParams({x:"dimension:bps",y:"metric:psnr_db",stage:"projection",sample:"sample_0002"});
+  const rdChart=await fetch(origin+"/api/visualizations/data?"+rdQuery,{headers:auth});
+  assert.equal(rdChart.status,200);
+  assert((await rdChart.json()).points.some(p=>p.run===marker+"-rd"&&p.y===34.68));
   viz.set("x","invalid");
   assert.equal((await fetch(origin+"/api/visualizations/data?"+viz,{headers:auth})).status,400);
   for(const route of ["/api/studies","/api/journal","/api/literature"]){
@@ -110,8 +118,8 @@ try {
   }
   console.log("PASS: Markdown, authentication, explicit result insertion and read-only viewer");
 } finally {
-  await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second"]]);
-  await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second"]]);
+  await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second",marker+"-rd"]]);
+  await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second",marker+"-rd"]]);
   await db.end();
   await rm(dir,{recursive:true,force:true});
 }

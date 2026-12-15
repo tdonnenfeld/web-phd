@@ -6,6 +6,7 @@ const definitions: Record<string, {unit: string; definition: string; required: s
   slice_mse: {unit:"squared signal units", definition:"Mean squared error on a reconstruction slice", required:["sample","stage","variant","reference","slice"]},
   nmse_ratio: {unit:"1", definition:"Output/input range-normalized MSE", required:["sample","input_stage","output_stage","variant","reference"]},
   execution_time: {unit:"s", definition:"Elapsed wall-clock phase time", required:["sample","phase"]},
+  psnr_db: {unit:"dB", definition:"Global PSNR using uint16 peak intensity", required:["sample","stage","variant","reference","codec","bps"]},
   entropy: {unit:"bits/sample", definition:"Empirical Shannon entropy", required:["sample","stage","variant"]},
   actual_ratio: {unit:"1", definition:"Uncompressed bits divided by compressed bits", required:["sample","codec","requested_ratio","variant"]},
   bps: {unit:"bits/sample", definition:"Compressed bits per original sample", required:["sample","codec","requested_ratio","variant"]},
