@@ -59,7 +59,7 @@ try {
   assert(!literatureHtml.includes("Lossless compression: typically"));
   const fallback = await fetch(origin+"/literature?paper=missing",{headers:auth});
   assert((await fallback.text()).includes("Lossless compression: typically"));
-  const payload={run_id:marker,metadata:{test:true},observations:[{
+  const payload={run_id:marker,metadata:{test:true,protocol:"full_compression"},observations:[{
     metric:"range_normalized_mse",value:0.123,
     dimensions:{sample:"sample_0002",stage:"reconstruction",variant:"full",reference:"test"}
   }]};
@@ -77,6 +77,15 @@ try {
   assert.equal((await post({...payload,observations:[{...payload.observations[0],dimensions:{sample:"sample_0002"}}]})).status,400);
   const second={...payload,run_id:marker+"-second",observations:[{...payload.observations[0],dimensions:{...payload.observations[0].dimensions,sample:"sample_0003"}}]};
   assert.equal((await post(second)).status,200);
+  const scoped=new URLSearchParams({study:"S03",sample:"sample_0002"});
+  const scopedResponse=await fetch(origin+"/api/visualizations/data?"+scoped,{headers:auth});
+  assert.equal(scopedResponse.status,200);
+  assert((await scopedResponse.json()).points.some(p=>p.run===marker&&p.x==="reconstruction"&&p.y===0.123));
+  assert.equal((await fetch(origin+"/api/visualizations/data?study=unknown",{headers:auth})).status,400);
+  const studyPage=await fetch(origin+"/experiments?study=S03",{headers:auth});
+  assert((await studyPage.text()).includes("Distortion through the reconstruction pipeline"));
+  const absentStudy=await fetch(origin+"/experiments?study=S01",{headers:auth});
+  assert((await absentStudy.text()).includes("No matching measurements imported into the database yet."));
   const page=await fetch(origin+"/results?metric=range_normalized_mse&stage=reconstruction",{headers:auth});
   assert.equal(page.status,200);
   const html=await page.text();

@@ -1,5 +1,22 @@
 import Link from "next/link";
 import {MarkdownPage} from "@/components/markdown-page";
+import {getStudyFigure} from "@/lib/study-figures";
+import {visualizationOptions} from "@/lib/visualizations";
+import Visualization from "../results/visualization";
+
+export const dynamic = "force-dynamic";
+
+async function StudyPlot({study}:{study:string}) {
+  const figure=getStudyFigure(study);
+  if(!figure)return null;
+  try {
+    const options=await visualizationOptions(figure);
+    return <Visualization key={study} options={options} study={study}/>;
+  } catch(e) {
+    console.error("Study figure unavailable",e);
+    return <section><h2>{figure.title}</h2><p>Scientific database unavailable.</p></section>;
+  }
+}
 
 const studies = [
   {
@@ -41,6 +58,7 @@ export default async function ExperimentsPage({searchParams}: {
         <p><Link href="/results">Stored numerical results</Link></p>
       </aside>
       <div className="study-content">
+        <StudyPlot study={study.id}/>
         <MarkdownPage file={"experiments/" + study.id + ".md"}/>
       </div>
     </div>
