@@ -21,6 +21,12 @@ services:
       - traefik.http.routers.phd.tls.certresolver=letsencrypt
       - traefik.http.routers.phd.middlewares=authelia@file
       - traefik.http.services.phd.loadbalancer.server.port=3000
+      # Exact write-only route; the application checks RESULTS_WRITE_TOKEN.
+      - traefik.http.routers.phd-ingest.rule=Host(`phd.les12.fr`) && Path(`/api/observations`) && Method(`POST`)
+      - traefik.http.routers.phd-ingest.priority=1000
+      - traefik.http.routers.phd-ingest.entrypoints=websecure
+      - traefik.http.routers.phd-ingest.tls.certresolver=letsencrypt
+      - traefik.http.routers.phd-ingest.service=phd
 
 
 networks:
