@@ -1,5 +1,5 @@
-import {MarkdownPage} from "@/components/markdown-page";
+import {redirect} from "next/navigation";
 
 export default function History() {
-  return <MarkdownPage file="history.md"/>;
+  redirect("/journal");
 }

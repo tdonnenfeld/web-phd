@@ -30,11 +30,20 @@ try {
     const html=await response.text();
     assert(html.includes(title)&&html.includes("How to run"));
   }
+  const home = await fetch(origin+"/",{headers:auth,redirect:"manual"});
+  assert.equal(home.status,307);
+  assert.equal(home.headers.get("location"),"/experiments");
+  const journal = await fetch(origin+"/journal",{headers:auth});
+  assert((await journal.text()).includes("Weekly research history"));
+  const history = await fetch(origin+"/history",{headers:auth,redirect:"manual"});
+  assert.equal(history.headers.get("location"),"/journal");
   const paperTitle = "TomoPy: A Framework for the Analysis of Synchrotron Tomographic Data";
   const literature = await fetch(origin+"/literature?"+new URLSearchParams({paper:paperTitle}),{headers:auth});
   assert.equal(literature.status,200);
   const literatureHtml = await literature.text();
-  assert(literatureHtml.includes("Scientific papers"));
+  assert(literatureHtml.includes("Read papers"));
+  assert(literatureHtml.includes("Not read papers"));
+  assert(literatureHtml.indexOf("Read papers") < literatureHtml.indexOf("Not read papers"));
   assert(literatureHtml.includes("Preprocessing, Reconstruction, Postprocessing"));
   assert(literatureHtml.includes("2014"));
   assert(!literatureHtml.includes("Lossless compression: typically"));

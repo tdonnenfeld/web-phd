@@ -13,7 +13,6 @@ export default function Layout({children}: {children: React.ReactNode}) {
         <header>
           <strong>PhD research</strong>
           <nav aria-label="Main navigation">
-            <a href="/">Home</a>
             <a href="/experiments">Experiments</a>
             <a href="/journal">Journal</a>
             <a href="/literature">Literature</a>

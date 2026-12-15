@@ -8,6 +8,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2020
 - **Journal:** J. Synchrotron Rad.
 - **Image type:** Absorption CT
+- **Status:** Read
 
 **Notes**
 
@@ -24,6 +25,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2018
 - **Journal:** Measurement Science and Technology
 - **Image type:** Synchrotron μCT
+- **Status:** Read
 
 **Notes**
 
@@ -35,6 +37,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2026
 - **Journal:** SCA/HPCAsia 2026 (ACM)
 - **Image type:** X-ray CT (synchrotron)
+- **Status:** Not read
 
 **Notes**
 
@@ -46,6 +49,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2024
 - **Journal:** IWORID 2024 (conference poster)
 - **Image type:** Synchrotron μCT
+- **Status:** Not read
 
 ## Lossy Compression for Computed Tomography Datasets
 
@@ -53,6 +57,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2017
 - **Journal:** Paul Scherrer Institut (technical report)
 - **Image type:** Synchrotron CT
+- **Status:** Not read
 
 ## Understanding and Controlling the Effect of Lossy Raw Data Compression on CT Images
 
@@ -60,6 +65,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2009
 - **Journal:** Medical Physics
 - **Image type:** Medical CT
+- **Status:** Not read
 
 ## Distributed Tomographic Reconstruction with Quantization
 
@@ -67,6 +73,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2026
 - **Journal:** Journal of Parallel and Distributed Computing
 - **Image type:** Tomography (benchmark images)
+- **Status:** Not read
 
 ## A New Method for Computed Tomography Image Compression Using Adjacent Slice Data
 
@@ -74,6 +81,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 1993
 - **Journal:** Investigative Radiology
 - **Image type:** Medical CT
+- **Status:** Not read
 
 ## Objective Index of Image Fidelity for JPEG2000 Compressed Body CT Images
 
@@ -81,6 +89,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2009
 - **Journal:** Medical Physics
 - **Image type:** Medical CT
+- **Status:** Not read
 
 ## TomoPy: A Framework for the Analysis of Synchrotron Tomographic Data
 
@@ -88,6 +97,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2014
 - **Journal:** J. Synchrotron Rad.
 - **Image type:** Synchrotron CT
+- **Status:** Read
 
 **Notes**
 
@@ -99,6 +109,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2015
 - **Journal:** J. Digit. Imaging
 - **Image type:** Medical CT
+- **Status:** Not read
 
 ## Real-Time Diffraction Computed Tomography Data Reduction
 
@@ -106,6 +117,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2018
 - **Journal:** J. Synchrotron Rad.
 - **Image type:** Diffraction CT (XRD-CT)
+- **Status:** Not read
 
 ## D-CNN and VQ-VAE Autoencoders for Compression and Denoising of Industrial X-Ray Computed Tomography Images
 
@@ -113,6 +125,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2026
 - **Journal:** ECAI 2025 proceedings / FAIA
 - **Image type:** Industrial XCT
+- **Status:** Not read
 
 ## Data Reduction and Processing for Photon Science Detectors
 
@@ -120,3 +133,4 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Year:** 2024
 - **Journal:** Frontiers in Physics
 - **Image type:** Photon science / synchrotron detectors
+- **Status:** Not read

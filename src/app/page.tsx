@@ -1,5 +1,5 @@
-import {MarkdownPage} from "@/components/markdown-page";
+import {redirect} from "next/navigation";
 
 export default function Home() {
-  return <MarkdownPage file="home.md"/>;
+  redirect("/experiments");
 }

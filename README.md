@@ -12,7 +12,9 @@ cp .env.example .env # only if you do not already have one
 npm run dev
 ```
 
-Open http://localhost:3000. Markdown pages need no database.
+Open http://localhost:3000 (Experiments). Markdown pages need no database.
+
+The weekly journal lives in `src/content/journal.md`. Literature lives in `src/content/literature.md`: use `- **Status:** Read` or `- **Status:** Not read` under each paper heading. Missing status defaults to Not read. The sidebar groups read papers first.
 
 ## Numerical results
 
@@ -37,6 +39,6 @@ The read-only /results page previews tables. Duplicate IDs fail on insert. No au
 
 ## Existing data
 
-The new baseline does not delete old tables, migration records or artifacts in the existing database. Back them up privately. If the old journal and literature have not been exported, run `npm run db:export-notes -- /tmp/phd-notes-export` against the old database before replacing placeholder Markdown. The legacy export requires the original tables; it is unnecessary on a new database. Review notes before committing to Git. Historical migrations are available in Git history at commit 70a679c540c0e64901118a26744bf470f6730740.
+The new baseline does not delete old tables, migration records or artifacts in the existing database. Back them up privately. If the old journal and literature have not been exported, run `npm run db:export-notes -- /tmp/phd-notes-export` against the old database if you need to recover additional historical notes; do not overwrite the current weekly journal or bibliography. The legacy export requires the original tables; it is unnecessary on a new database. Review notes before committing to Git. Historical migrations are available in Git history at commit 70a679c540c0e64901118a26744bf470f6730740.
 
 See [deployment](docs/deployment.md).
