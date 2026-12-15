@@ -7,12 +7,12 @@ export default async function Results({searchParams}: {
 }) {
   const {study: id, table: name} = await searchParams;
   try {
-    const studies = await db.researchStudy.findMany({
-      select: {id: true, importedAt: true},
-      orderBy: {importedAt: "desc"},
-    });
+    if (!process.env.DATABASE_URL) throw Error("Database not configured");
+    const {rows: studies} = await db.query<{id: string; importedAt: Date}>(
+      'SELECT id, "importedAt" FROM public."ResearchStudy" ORDER BY "importedAt" DESC'
+    );
     const study = typeof id === "string" && studies.some(s => s.id === id)
-      ? await db.researchStudy.findUnique({where: {id}}) : null;
+      ? (await db.query('SELECT * FROM public."ResearchStudy" WHERE id = $1', [id])).rows[0] : null;
     const tables = study?.tables as Record<string, unknown> | null;
     const names = tables ? Object.keys(tables).filter(key => Array.isArray(tables[key])) : [];
     const selected = typeof name === "string" && names.includes(name) ? name : names[0];

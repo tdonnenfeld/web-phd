@@ -1,4 +1,8 @@
-import { PrismaClient } from "@prisma/client";
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
-export const db = globalForPrisma.prisma ?? new PrismaClient();
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
+import {Pool} from "pg";
+
+const globalDb = globalThis as typeof globalThis & {resultsPool?: Pool};
+export const db = globalDb.resultsPool ?? new Pool({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 5000,
+});
+if (process.env.NODE_ENV !== "production") globalDb.resultsPool = db;

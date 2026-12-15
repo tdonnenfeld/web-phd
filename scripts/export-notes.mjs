@@ -1,10 +1,11 @@
-import {PrismaClient} from "@prisma/client";
+import pg from "pg";
 import {mkdir, writeFile} from "node:fs/promises";
 import path from "node:path";
 
 const target = process.argv[2];
 if (!target) throw Error("Usage: export-notes.mjs NEW_OUTPUT_DIRECTORY");
-const db = new PrismaClient();
+if (!process.env.DATABASE_URL) throw Error("Set DATABASE_URL");
+const db = new pg.Pool({connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000});
 const text = value => String(value ?? "").replace(/[\r\n]+/g," ").replace(/[\\*`_\[\]#<>|]/g,"\\$&");
 
 function notes(entries, heading) {
@@ -17,10 +18,10 @@ function notes(entries, heading) {
 }
 
 try {
-  const [journal, literature] = await db.$transaction([
-    db.journalEntry.findMany({include: {links: true}, orderBy: [{date:"desc"},{createdAt:"desc"}]}),
-    db.literaturePaper.findMany({orderBy: {createdAt:"asc"}}),
-  ]);
+  const {rows: journal} = await db.query('SELECT * FROM public."JournalEntry" ORDER BY date DESC, "createdAt" DESC');
+  const {rows: links} = await db.query('SELECT * FROM public."ResourceLink"');
+  const {rows: literature} = await db.query('SELECT * FROM public."LiteraturePaper" ORDER BY "createdAt" ASC');
+  for (const entry of journal) entry.links = links.filter(link => link.journalId === entry.id);
   // New directory only: do not overwrite manually edited Markdown.
   await mkdir(target, {mode:0o700});
   const save = (name, body) => writeFile(path.join(target,name),body,{flag:"wx",mode:0o600});
@@ -37,5 +38,5 @@ try {
   console.log("Exported "+journal.length+" journal entries and "+literature.length+" papers to "+target);
   console.log("Review the private export before copying Markdown into src/content. Database records are unchanged.");
 } finally {
-  await db.$disconnect();
+  await db.end();
 }
