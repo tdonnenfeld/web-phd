@@ -24,8 +24,7 @@ No data is dropped at startup.
 The uniqueness constraint prevents duplicate observations within one run.
 Different runs can legitimately measure the same conditions. Consumers must
 choose a repetition policy before averaging; no automatic pooling or overwrite.
-Required dimension validation and metric registration are responsibilities of
-the upcoming ingestion implementation, not yet enforced by this schema.
+The ingestion endpoint validates registered metric names, finite values and required dimensions. Add metric definitions in src/lib/observations.ts when introducing new scientific measurements.
 
 Example query:
 
@@ -45,5 +44,23 @@ For a clean start, provision an empty database dedicated to web-phd (or
 explicitly reset only that database after verifying its identity), point
 DATABASE_URL at it, and run db:init. Never reset the shared PostgreSQL server
 or another application's database. Existing Markdown content and external
-dataset files are not part of this database reset. This PR does not execute
-a reset, alter deployment credentials, or implement an ingestion API.
+dataset files are not part of this database reset. The reset remains an explicit operator action.
+
+## Publish
+
+Set RESULTS_URL to the complete endpoint URL and RESULTS_WRITE_TOKEN to the
+private write token. See deployment.md for network access. The Python script
+uses only the standard library, batches by run, and can be copied to any worker.
+
+```bash
+python3 scripts/publish.py --historical results/hefest/full_compression
+python3 scripts/publish.py observations.jsonl
+```
+
+Generic JSONL records contain run_id, metadata, metric, value and dimensions.
+Repeated publication of identical observations is safe; conflicting values or
+run metadata fail rather than overwrite. Batches commit independently so retry
+a failed upload using the original input. For historical import use only the
+five known full-compression runs with ALBA COR and advanced normalization;
+verify their reference configuration against the source before interpreting
+cross-sample results. The legacy sample 0001 is intentionally excluded.
