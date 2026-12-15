@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --no-audit --no-fund
 COPY . .
-RUN npx prisma generate && npm run build
+RUN npm run build
 
 FROM node:22-alpine
 WORKDIR /app
@@ -12,9 +12,9 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
-COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/db ./db
 COPY --from=build /app/src/content ./src/content
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/next.config.ts ./next.config.ts
 EXPOSE 3000
-CMD ["sh","-c","npx prisma migrate deploy && npm run start"]
+CMD ["npm","run","start"]

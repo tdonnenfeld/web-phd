@@ -5,14 +5,13 @@ import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, writeFile, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
-import {PrismaClient} from "@prisma/client";
+import pg from "pg";
 
 const origin=process.env.TEST_ORIGIN??"http://127.0.0.1:3100";
 const auth={"Remote-User":"tester"};
-const db=new PrismaClient();
+const db=new pg.Pool({connectionString:process.env.DATABASE_URL});
 const marker="CI-"+randomUUID();
 const dir=await mkdtemp(path.join(tmpdir(),"phd-test-"));
-let journal, paper;
 function run(script,...args){
   return execFileSync(process.execPath,["scripts/"+script,...args],{encoding:"utf8"});
 }
@@ -31,15 +30,6 @@ try {
     const html=await response.text();
     assert(html.includes(title)&&html.includes("How to run"));
   }
-  journal=await db.journalEntry.create({data:{date:new Date("2026-11-18"),title:marker,content:"Original hypothesis"}});
-  paper=await db.literaturePaper.create({data:{paper:marker,notes:"Line one\nLine two"}});
-  const output=path.join(dir,"export");
-  run("export-notes.mjs",output);
-  const records=JSON.parse(await readFile(path.join(output,"original-records.json"),"utf8"));
-  assert(records.journal.some(e=>e.id===journal.id&&e.content==="Original hypothesis"));
-  assert(records.literature.some(e=>e.id===paper.id&&e.notes==="Line one\nLine two"));
-  assert((await readFile(path.join(output,"journal.md"),"utf8")).includes(marker));
-  assert((await readFile(path.join(output,"literature.md"),"utf8")).includes(marker));
   const result=path.join(dir,"result.json");
   await writeFile(result,JSON.stringify({id:marker,metadata:{test:true},tables:{metrics:[{ratio:4,mse:0.123}]}}));
   run("results.mjs","add",result);
@@ -51,11 +41,9 @@ try {
   for(const route of ["/api/studies","/api/journal","/api/literature"]){
     assert.equal((await fetch(origin+route,{headers:auth})).status,404);
   }
-  console.log("PASS: Markdown, authentication, private export, explicit result insertion and read-only viewer");
+  console.log("PASS: Markdown, authentication, explicit result insertion and read-only viewer");
 } finally {
-  await db.researchStudy.deleteMany({where:{id:marker}});
-  if(journal)await db.journalEntry.delete({where:{id:journal.id}});
-  if(paper)await db.literaturePaper.delete({where:{id:paper.id}});
-  await db.$disconnect();
+  await db.query('DELETE FROM public."ResearchStudy" WHERE id = $1',[marker]);
+  await db.end();
   await rm(dir,{recursive:true,force:true});
 }

@@ -1,18 +1,20 @@
-import {PrismaClient} from "@prisma/client";
+import pg from "pg";
 import {readFile, stat} from "node:fs/promises";
 
-const db = new PrismaClient();
+if (!process.env.DATABASE_URL) throw Error("Set DATABASE_URL");
+const db = new pg.Pool({connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000});
 const [command, argument] = process.argv.slice(2);
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
 try {
-  if (command === "list") {
-    const rows = await db.researchStudy.findMany({
-      select: {id: true, importedAt: true}, orderBy: {importedAt: "desc"},
-    });
+  if (command === "init") {
+    await db.query(await readFile(new URL("../db/schema.sql", import.meta.url), "utf8"));
+    console.log("Results table ready");
+  } else if (command === "list") {
+    const {rows} = await db.query('SELECT id, "importedAt" FROM public."ResearchStudy" ORDER BY "importedAt" DESC');
     console.log(JSON.stringify(rows, null, 2));
   } else if (command === "show" && argument) {
-    const study = await db.researchStudy.findUnique({where: {id: argument}});
+    const {rows: [study]} = await db.query('SELECT * FROM public."ResearchStudy" WHERE id = $1', [argument]);
     if (!study) throw Error("Study not found");
     console.log(JSON.stringify(study, null, 2));
   } else if (command === "add" && argument) {
@@ -32,14 +34,14 @@ try {
       }
     }
     // Insert only: never replace an existing scientific result.
-    await db.researchStudy.create({data: {id, metadata, tables}});
+    await db.query('INSERT INTO public."ResearchStudy" (id, metadata, tables) VALUES ($1, $2, $3)', [id, JSON.stringify(metadata), JSON.stringify(tables)]);
     console.log("Stored "+id);
   } else {
-    throw Error("Usage: results.mjs list | show STUDY_ID | add FILE.json");
+    throw Error("Usage: results.mjs init | list | show STUDY_ID | add FILE.json");
   }
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  await db.$disconnect();
+  await db.end();
 }

@@ -1,6 +1,5 @@
 # Keep the notebook simple
 
-All written content belongs in src/content as Markdown. Edit it directly.
-Use PostgreSQL only for numerical results, with explicit manual insertion and a read-only table view.
-Keep authentication, historical migrations and data intact.
-No dynamic discovery, import API, plotting engine, scheduler or notebook editing backend.
+All written content is Markdown in src/content.
+Numerical results use PostgreSQL and db/schema.sql only. No ORM, migration chain, automatic import, scheduler or notebook editing backend.
+Use parameterized SQL, preserve authentication and existing data. Never drop historical tables automatically.

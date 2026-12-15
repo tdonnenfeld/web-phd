@@ -50,12 +50,12 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - run: npx prisma generate
-      - run: npx prisma migrate deploy
+      - run: npm run db:init
+      - run: npm run db:init
       - name: Start app
         run: |
           npm run dev -- -p 3100 > /tmp/phd-web.log 2>&1 &
-      - name: Test authenticated APIs and database
+      - name: Test authenticated pages and database
         run: node tests/integration.mjs
       - name: Show server logs on failure
         if: failure()

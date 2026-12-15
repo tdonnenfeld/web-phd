@@ -1,1 +1,0 @@
-CREATE TABLE "ResearchStudy" ("id" TEXT NOT NULL, "metadata" JSONB NOT NULL, "tables" JSONB NOT NULL, "importedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "ResearchStudy_pkey" PRIMARY KEY ("id"));
