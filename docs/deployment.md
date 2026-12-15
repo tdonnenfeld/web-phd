@@ -26,7 +26,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Set DATABASE_URL, ALLOWED_USER, GITHUB_REPOS, GITHUB_TOKEN and VIKUNJA_TOKEN in .env. NEVER commit this file.
+Set DATABASE_URL and ALLOWED_USER in .env. Set OBSIDIAN_DAILY_DIR if using the read-only daily-note mount. NEVER commit this file.
 
 The Compose file uses the external network stack_internal, assuming the existing main Compose project is named stack. If names differ, adjust.
 

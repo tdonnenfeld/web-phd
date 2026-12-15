@@ -1,11 +1,7 @@
 # Keep the notebook simple
 
-Journal first. Fixed experiment catalogue. Stored results. Markdown findings.
-The web app is not an experiment scheduler or generic artifact discovery platform.
-Use direct scripts in phd-experiments for execution.
-
-Prefer named functions, readable formatting, explicit parameters and ordinary control flow.
-Keep existing data, provenance, authentication, path validation and checksum verification.
-Avoid new frameworks, automated interpretation, duplicated plotting components and runtime registries.
-Add an experiment by editing one catalogue entry.
-Document a manual command for each new workflow.
+Edit scientific content in src/content Markdown. Use ordinary links, tables and code fences.
+Add curated figures manually under public/figures only when authorized.
+Do not add dynamic scientific imports, result databases, GitHub report fetchers or job launchers.
+Keep journal/literature data, authentication and historical migrations intact.
+Run experiments in phd-experiments, not in this website.

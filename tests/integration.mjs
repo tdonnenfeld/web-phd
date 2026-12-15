@@ -70,14 +70,15 @@ try{
   const unauthLiterature=await call("/api/literature",{authenticated:false});
   assert.equal(unauthLiterature.status,401,"Unauthenticated bibliography must be private");
   console.log("PASS: CSV literature import, exact notes, deduplication, editing, and auth");
-  const listed=await call("/api/experiments");
-  assert.equal(listed.status,200);
-  assert(listed.result.experiments.some(e=>e.id==="E12"),"Static padding experiment must be present");
-  const denied=await call("/api/experiments",{method:"POST",body:{title:"Invalid"}});
-  assert.equal(denied.status,405,"Runtime experiment creation is disabled");
-  const deleted=await call("/api/experiments/E12",{method:"DELETE",body:{confirm:true}});
-  assert.equal(deleted.status,404,"Runtime experiment deletion is disabled");
-  console.log("PASS: fixed experiment catalogue is read-only");
+  for (const [study,title] of [["S01","Data characterization"],["S02","Raw projection compression"],["S03","Error propagation"],["S04","Methodology validation"]]) {
+    const response=await fetch(origin+"/experiments?study="+study,{headers:auth});
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert(html.includes(title)&&html.includes("How to run"));
+  }
+  assert.equal((await call("/api/studies")).status,404);
+  assert.equal((await call("/api/studies",{method:"POST"})).status,404);
+  console.log("PASS: Markdown studies render; old import API removed");
 } finally {
   if(literatureId){const result=await call("/api/literature/"+literatureId,{method:"DELETE"});assert.equal(result.status,200);}
   if(id){const result=await call("/api/journal/"+id,{method:"DELETE"});assert.equal(result.status,200);const check=await call("/api/journal?month=2026-11");assert(!check.result.some(e=>e.id===id),"Test entry leaked");}
