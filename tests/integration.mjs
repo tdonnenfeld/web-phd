@@ -59,20 +59,35 @@ try {
   assert(!literatureHtml.includes("Lossless compression: typically"));
   const fallback = await fetch(origin+"/literature?paper=missing",{headers:auth});
   assert((await fallback.text()).includes("Lossless compression: typically"));
-  const result=path.join(dir,"result.json");
-  await writeFile(result,JSON.stringify({id:marker,metadata:{test:true},tables:{metrics:[{ratio:4,mse:0.123}]}}));
-  run("results.mjs","add",result);
-  assert.throws(()=>run("results.mjs","add",result));
-  assert.equal(JSON.parse(run("results.mjs","show",marker)).tables.metrics[0].mse,0.123);
-  const page=await fetch(origin+"/results?study="+encodeURIComponent(marker),{headers:auth});
+  const payload={run_id:marker,metadata:{test:true},observations:[{
+    metric:"range_normalized_mse",value:0.123,
+    dimensions:{sample:"sample_0002",stage:"reconstruction",variant:"full",reference:"test"}
+  }]};
+  const post=(body,token=process.env.RESULTS_WRITE_TOKEN)=>fetch(origin+"/api/observations",{
+    method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(body)
+  });
+  assert.equal((await post(payload,"wrong")).status,401);
+  let response=await post(payload);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).inserted,1);
+  response=await post(payload);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).inserted,0);
+  assert.equal((await post({...payload,observations:[{...payload.observations[0],value:9}]})).status,400);
+  assert.equal((await post({...payload,observations:[{...payload.observations[0],dimensions:{sample:"sample_0002"}}]})).status,400);
+  const second={...payload,run_id:marker+"-second",observations:[{...payload.observations[0],dimensions:{...payload.observations[0].dimensions,sample:"sample_0003"}}]};
+  assert.equal((await post(second)).status,200);
+  const page=await fetch(origin+"/results?metric=range_normalized_mse&stage=reconstruction",{headers:auth});
   assert.equal(page.status,200);
-  assert((await page.text()).includes("0.123"));
+  const html=await page.text();
+  assert(html.includes("0.123")&&html.includes("sample_0002")&&html.includes("sample_0003"));
   for(const route of ["/api/studies","/api/journal","/api/literature"]){
     assert.equal((await fetch(origin+route,{headers:auth})).status,404);
   }
   console.log("PASS: Markdown, authentication, explicit result insertion and read-only viewer");
 } finally {
-  await db.query('DELETE FROM public."ResearchStudy" WHERE id = $1',[marker]);
+  await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second"]]);
+  await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second"]]);
   await db.end();
   await rm(dir,{recursive:true,force:true});
 }

@@ -2,7 +2,7 @@
 
 Keep existing private Traefik/Authelia and PostgreSQL. Set DATABASE_URL and ALLOWED_USER securely. Never publish the app directly or commit secrets.
 
-For a new database run `npm run db:init` once from an authorized checkout with access to PostgreSQL, or apply `db/schema.sql` using psql. Existing databases with public."ResearchStudy" require no changes. The app does not initialize or alter the database at startup.
+For a new database run `npm run db:init` once from an authorized checkout with access to PostgreSQL, or apply `db/schema.sql` using psql. Run db:init again on existing databases to create the scientific tables. The app does not initialize or alter the database at startup.
 
 ```bash
 docker compose --env-file .env -f infrastructure/compose.yml up -d --build --remove-orphans
@@ -11,3 +11,13 @@ docker compose --env-file .env -f infrastructure/compose.yml up -d --build --rem
 Preserve old database tables, backups, result artifacts and source vault. Export old notes separately if needed; preserve the current weekly journal and bibliography (see README). External deployment automation must stop invoking Prisma commands. Verify authenticated and unauthenticated routes and the results page.
 
 For local development DEV_AUTH_BYPASS=true is permitted; production ignores it.
+
+## Machine publishing
+
+Set RESULTS_WRITE_TOKEN in the private environment and use the same token on
+the publishing machine. For local publishing, reach the private app port
+through an SSH tunnel or the private Docker network. The included Compose configuration defines a separate exact-path POST router
+without Authelia, with TLS and the application's bearer-token authentication.
+Mirror this route in external Ansible deployment if it manages Compose.
+Do not bypass Authelia for other routes. Without this router, the normal
+public URL still requires Authelia. See scientific-observations.md.

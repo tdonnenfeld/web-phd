@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
  * Traefik strips client-supplied Remote-* headers before Authelia sets them.
  */
 export function proxy(request: NextRequest) {
+  // The write-only endpoint authenticates its own bearer token.
+  if (request.nextUrl.pathname === "/api/observations" && request.method === "POST") return NextResponse.next();
   const localBypass = process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true";
   const login = request.headers.get("remote-user");
   const allowed = process.env.ALLOWED_USER;

@@ -18,24 +18,10 @@ The weekly journal lives in `src/content/journal.md`. Add entries with headings 
 
 ## Numerical results
 
-One PostgreSQL table, defined in `db/schema.sql`. No ORM or migrations.
-
-Set DATABASE_URL to an authorized PostgreSQL connection. Initialize once on a new database (safe to repeat, also compatible with the existing public.ResearchStudy table):
-
-```bash
-npm run db:init
-npm run db:results -- list
-npm run db:results -- show historical-tomo2d
-npm run db:results -- add result.json
-```
-
-Example result.json (illustrative values, replace with actual data):
-
-```json
-{"id":"sample2-pilot","metadata":{"sample":"sample_0002","commit":"REPLACE_WITH_COMMIT"},"tables":{"metrics":[{"ratio":4,"nmse":0.000001}]}}
-```
-
-The read-only /results page previews tables. Duplicate IDs fail on insert. No automatic import, schema changes on startup, or job launcher.
+Scientific observations are stored in PostgreSQL with extensible dimensions and
+execution provenance. Initialize with `npm run db:init`. The /results page
+queries across executions. See [scientific observations](docs/scientific-observations.md)
+for the publishing format, historical CSV importer and explicit reset procedure.
 
 ## Existing data
 

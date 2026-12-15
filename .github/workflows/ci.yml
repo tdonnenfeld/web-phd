@@ -44,6 +44,7 @@ jobs:
       NODE_ENV: development
       DEV_AUTH_BYPASS: "false"
       ALLOWED_USER: tester
+      RESULTS_WRITE_TOKEN: ci-test-token
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
