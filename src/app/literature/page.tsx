@@ -37,7 +37,7 @@ export default async function Literature({searchParams}: {
         <h1>Literature</h1>
         <p>{papers.length} papers</p>
         {groups.map(group => (
-          <section className="literature-group" key={group.title}>
+          <section className="sidebar-group" key={group.title}>
             <h2>{group.title} ({group.papers.length})</h2>
             <nav aria-label={group.title + " papers"}>
               {group.papers.map(item => (

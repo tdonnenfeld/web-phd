@@ -43,12 +43,12 @@ img, svg { max-width: 100%; }
 
 /* Longer paper titles need a little more room than study IDs. */
 .literature-layout { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); }
-.literature-sidebar { max-height: calc(100dvh - 32px); overflow-y: auto; overflow-wrap: anywhere; }
-.literature-sidebar nav a small { margin-top: 4px; font-weight: normal; }
+.literature-sidebar, .journal-sidebar { max-height: calc(100dvh - 32px); overflow-y: auto; overflow-wrap: anywhere; }
+.literature-sidebar nav a small, .journal-sidebar nav a small { margin-top: 4px; font-weight: normal; }
 @media (max-width: 700px) {
   .literature-layout { grid-template-columns: minmax(0, 1fr); }
-  .literature-sidebar { max-height: 36vh; }
+  .literature-sidebar, .journal-sidebar { max-height: 36vh; }
 }
 
-.literature-group h2 { font-size: 15px; margin: 12px 0 8px; }
-.literature-group + .literature-group { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 8px; }
+.sidebar-group h2 { font-size: 15px; margin: 12px 0 8px; }
+.sidebar-group + .sidebar-group { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 8px; }

@@ -34,7 +34,16 @@ try {
   assert.equal(home.status,307);
   assert.equal(new URL(home.headers.get("location"), origin).pathname,"/experiments");
   const journal = await fetch(origin+"/journal",{headers:auth});
-  assert((await journal.text()).includes("Weekly research history"));
+  const journalHtml = await journal.text();
+  assert(journalHtml.includes("December 2026"));
+  assert(journalHtml.includes("September 2026"));
+  assert(journalHtml.indexOf("December 2026") < journalHtml.indexOf("September 2026"));
+  assert(journalHtml.includes("Retrospective journal reconstruction"));
+  const oldWeek = await fetch(origin+"/journal?week=2026-W38",{headers:auth});
+  const oldWeekHtml = await oldWeek.text();
+  assert.equal(oldWeek.status,200);
+  assert(oldWeekHtml.includes("Doctorate started 15 September"));
+  assert(!oldWeekHtml.includes("Retrospective journal reconstruction"));
   const history = await fetch(origin+"/history",{headers:auth,redirect:"manual"});
   assert.equal(history.status,307);
   assert.equal(new URL(history.headers.get("location"), origin).pathname,"/journal");
