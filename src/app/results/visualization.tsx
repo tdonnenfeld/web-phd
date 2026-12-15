@@ -61,6 +61,9 @@ export default function Visualization({options,study}:{options:Options;study?:st
   const styleValue=(p:Point)=>distinguish?String(p.dimensions[distinguish]??"unspecified"):"";
   const styles=[...new Set(plotted.map(styleValue))].sort();
   const alternate=(p:Point)=>styles.indexOf(styleValue(p))%2===1;
+  const visibleSamples=options.samples.filter(s=>plotted.some(p=>p.sample===s));
+  const sampleLegendRows=Math.ceil(visibleSamples.length/4);
+  const figureHeight=490+sampleLegendRows*22+(distinguish?24:0);
   const series=new Map<string,Point[]>();
   for(const p of plotted){
     // Separate runs and experimental conditions. Rate coordinates vary together.
@@ -71,7 +74,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
   }
   const csv=()=>{const cell=(v:unknown)=>{let s=String(v??"");if(typeof v==="string"&&/^[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
     download([["x:"+x,"y:"+y,"sample","run_id","observation_id","dimensions"].map(cell).join(","),...plotted.map(p=>[p.x,p.y,p.sample,p.run,p.id,JSON.stringify(p.dimensions)].map(cell).join(","))].join("\n"),"text/csv","observations.csv");};
-  const exportSvg=()=>{if(!svg.current)return;const copy=svg.current.cloneNode(true) as SVGSVGElement;copy.setAttribute("xmlns","http://www.w3.org/2000/svg");copy.setAttribute("width","960");copy.setAttribute("height","490");download(new XMLSerializer().serializeToString(copy),"image/svg+xml","observations.svg");};
+  const exportSvg=()=>{if(!svg.current)return;const copy=svg.current.cloneNode(true) as SVGSVGElement;copy.setAttribute("xmlns","http://www.w3.org/2000/svg");copy.setAttribute("width","960");copy.setAttribute("height",String(figureHeight));download(new XMLSerializer().serializeToString(copy),"image/svg+xml","observations.svg");};
   const axisSelect=(value:string,change:(v:string)=>void)=><select value={value} onChange={e=>change(e.target.value)}><optgroup label="Dimensions">{options.dimensions.map(d=><option key={d} value={"dimension:"+d}>{d}</option>)}</optgroup><optgroup label="Metrics">{options.metrics.map(m=><option key={m} value={"metric:"+m}>{m}</option>)}</optgroup></select>;
   return <section style={{marginBottom:32}}>
     <h2>{figure?.title??"Visualization"}</h2>
@@ -93,9 +96,9 @@ export default function Visualization({options,study}:{options:Options;study?:st
     </div>
     {loading?<p>Loading observations…</p>:error?<p role="alert">{error}</p>:!plotted.length?<p>No plottable observations. Check axes, samples, filters and log scales.</p>:<>
       <p>{plotted.length.toLocaleString()} points · {omitted} unmatched/missing · {points.length-plotted.length} excluded by log scale</p>
-      <svg ref={svg} viewBox="0 0 960 490" style={{width:"100%",height:"auto",background:"#fff",color:"#222"}} xmlns="http://www.w3.org/2000/svg"
-        onPointerMove={e=>{const rect=e.currentTarget.getBoundingClientRect();const xx=(e.clientX-rect.left)*960/rect.width,yy=(e.clientY-rect.top)*490/rect.height;let best:Point|null=null,d=100;for(const p of plotted){const q=(px(p)-xx)**2+(py(p)-yy)**2;if(q<d){best=p;d=q;}}setHover(best);}} onPointerLeave={()=>setHover(null)}>
-        <rect width="960" height="490" fill="white"/>
+      <svg ref={svg} viewBox={`0 0 960 ${figureHeight}`} style={{width:"100%",height:"auto",background:"#fff",color:"#222"}} xmlns="http://www.w3.org/2000/svg"
+        onPointerMove={e=>{const rect=e.currentTarget.getBoundingClientRect();const xx=(e.clientX-rect.left)*960/rect.width,yy=(e.clientY-rect.top)*figureHeight/rect.height;let best:Point|null=null,d=100;for(const p of plotted){const q=(px(p)-xx)**2+(py(p)-yy)**2;if(q<d){best=p;d=q;}}setHover(best);}} onPointerLeave={()=>setHover(null)}>
+        <rect width="960" height={figureHeight} fill="white"/>
         {cx.ticks.map(t=><g key={t.v}><line x1={left+t.p*(right-left)} x2={left+t.p*(right-left)} y1={top} y2={bottom} stroke="#ddd"/><text x={left+t.p*(right-left)} y={bottom+18} textAnchor="middle" fontSize="11" fill="#222">{t.label}</text></g>)}
         {cy.ticks.map(t=><g key={t.v}><line x1={left} x2={right} y1={bottom-t.p*(bottom-top)} y2={bottom-t.p*(bottom-top)} stroke="#ddd"/><text x={left-8} y={bottom-t.p*(bottom-top)+4} textAnchor="end" fontSize="11" fill="#222">{t.label}</text></g>)}
         <path d={`M${left} ${top}V${bottom}H${right}`} fill="none" stroke="#222"/>
@@ -110,9 +113,15 @@ export default function Visualization({options,study}:{options:Options;study?:st
           </g>;
         })}
         {hover&&<circle cx={px(hover)} cy={py(hover)} r="6" fill="none" stroke="#222"/>}
+        {visibleSamples.map((s,i)=><g key={s} transform={`translate(${left+(i%4)*210} ${489+Math.floor(i/4)*22})`}>
+          <circle r="4" fill={color(s)}/><text x="12" y="4" fontSize="12" fill="#222">{s}</text>
+        </g>)}
+        {distinguish&&styles.map((s,i)=><g key={s} transform={`translate(${left+i*210} ${489+sampleLegendRows*22})`}>
+          <line x1="0" x2="24" stroke="#222" strokeDasharray={i%2===1?"6 4":undefined}/>
+          {i%2===1?<rect x="9" y="-3" width="6" height="6" stroke="#222" fill="white"/>:<circle cx="12" r="3" fill="#222"/>}
+          <text x="32" y="4" fontSize="12" fill="#222">{s}</text>
+        </g>)}
       </svg>
-      <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>{options.samples.filter(s=>plotted.some(p=>p.sample===s)).map(s=><span key={s}><span style={{color:color(s)}}>●</span> {s}</span>)}</div>
-      {distinguish&&<p>{styles.map((s,i)=><span key={s} style={{marginRight:16}}>{i%2===1?"□ – –":"● ━"} {s}</span>)}</p>}
       <p style={{minHeight:24}}>{hover?`${hover.sample} · ${name(x)}=${hover.x} · ${name(y)}=${hover.y} · ${styleValue(hover)?styleValue(hover)+" · ":""}${hover.run}`:"Hover over a point for its value and run."}</p>
       <button onClick={csv}>Export CSV</button>{" "}<button onClick={exportSvg}>Export SVG</button>
     </>}
