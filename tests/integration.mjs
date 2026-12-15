@@ -81,6 +81,21 @@ try {
   assert.equal(page.status,200);
   const html=await page.text();
   assert(html.includes("0.123")&&html.includes("sample_0002")&&html.includes("sample_0003"));
+  assert.equal((await fetch(origin+"/api/visualizations/meta")).status,401);
+  const meta=await fetch(origin+"/api/visualizations/meta",{headers:auth});
+  assert.equal(meta.status,200);
+  const opts=await meta.json();
+  assert(opts.samples.includes("sample_0002")&&opts.samples.includes("sample_0003"));
+  assert(opts.metrics.includes("range_normalized_mse")&&opts.dimensions.includes("sample"));
+  const viz=new URLSearchParams({x:"dimension:sample",y:"metric:range_normalized_mse",stage:"reconstruction"});
+  viz.append("sample","sample_0002");viz.append("sample","sample_0003");
+  const chart=await fetch(origin+"/api/visualizations/data?"+viz,{headers:auth});
+  assert.equal(chart.status,200);
+  const result=await chart.json();
+  assert.equal(result.points.filter(p=>p.run===marker||p.run===marker+"-second").length,2);
+  assert(result.points.some(p=>p.x==="sample_0002"&&p.y===0.123&&p.run===marker));
+  viz.set("x","invalid");
+  assert.equal((await fetch(origin+"/api/visualizations/data?"+viz,{headers:auth})).status,400);
   for(const route of ["/api/studies","/api/journal","/api/literature"]){
     assert.equal((await fetch(origin+route,{headers:auth})).status,404);
   }

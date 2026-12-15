@@ -1,4 +1,6 @@
 import {db} from "@/lib/db";
+import {visualizationOptions} from "@/lib/visualizations";
+import Visualization from "./visualization";
 
 export const dynamic = "force-dynamic";
 export default async function Results({searchParams}: {
@@ -10,6 +12,7 @@ export default async function Results({searchParams}: {
   const stage=typeof params.stage==="string"?params.stage:"";
   const page=Math.min(100000,Math.max(1,Number.parseInt(params.page??"1",10)||1));
   try {
+    const options=await visualizationOptions();
     const {rows: metrics}=await db.query("SELECT metric,unit,definition FROM public.metric_definitions ORDER BY metric");
     const filters=JSON.stringify({...sample&&{sample},...stage&&{stage}});
     const {rows:[count]}=await db.query("SELECT count(*)::int AS n FROM public.observations WHERE metric=$1 AND dimensions @> $2::jsonb",[metric,filters]);
@@ -24,6 +27,8 @@ export default async function Results({searchParams}: {
     return <>
       <h1>Scientific observations</h1>
       <p>Results across all runs. Each measurement retains its provenance; repetitions are not automatically averaged.</p>
+      <Visualization options={options}/>
+      <h2>Raw observations</h2>
       <form method="get" action="/results">
         <label>Metric <select name="metric" defaultValue={metric}>
           {metrics.map(m=><option key={m.metric}>{m.metric}</option>)}
