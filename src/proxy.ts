@@ -5,10 +5,14 @@ import { NextRequest, NextResponse } from "next/server";
  */
 export function proxy(request: NextRequest) {
   const localBypass = process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true";
-  if (localBypass) return NextResponse.next();
   const login = request.headers.get("remote-user");
   const allowed = process.env.ALLOWED_USER;
-  if (!allowed || login !== allowed) return new NextResponse("Unauthorized", { status: 401 });
+  if (!localBypass && (!allowed || login !== allowed)) return new NextResponse("Unauthorized", { status: 401 });
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/") return NextResponse.redirect(new URL("/experiments", request.url));
+  if (pathname === "/history" || pathname.startsWith("/journal/")) {
+    return NextResponse.redirect(new URL("/journal", request.url));
+  }
   return NextResponse.next();
 }
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

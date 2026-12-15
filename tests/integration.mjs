@@ -32,11 +32,12 @@ try {
   }
   const home = await fetch(origin+"/",{headers:auth,redirect:"manual"});
   assert.equal(home.status,307);
-  assert.equal(home.headers.get("location"),"/experiments");
+  assert.equal(new URL(home.headers.get("location"), origin).pathname,"/experiments");
   const journal = await fetch(origin+"/journal",{headers:auth});
   assert((await journal.text()).includes("Weekly research history"));
   const history = await fetch(origin+"/history",{headers:auth,redirect:"manual"});
-  assert.equal(history.headers.get("location"),"/journal");
+  assert.equal(history.status,307);
+  assert.equal(new URL(history.headers.get("location"), origin).pathname,"/journal");
   const paperTitle = "TomoPy: A Framework for the Analysis of Synchrotron Tomographic Data";
   const literature = await fetch(origin+"/literature?"+new URLSearchParams({paper:paperTitle}),{headers:auth});
   assert.equal(literature.status,200);
