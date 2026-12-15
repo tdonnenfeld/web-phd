@@ -38,6 +38,7 @@ export default async function ExperimentsPage({searchParams}: {
             </Link>
           ))}
         </nav>
+        <p><Link href="/results">Stored numerical results</Link></p>
       </aside>
       <div className="study-content">
         <MarkdownPage file={"experiments/" + study.id + ".md"}/>
