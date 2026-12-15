@@ -62,3 +62,38 @@ jobs:
         if: failure()
         run: |
           tail -n 120 /tmp/phd-web.log || true
+
+  publish:
+    needs: [build, integration]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: web-phd-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/tdonnenfeld/web-phd:sha-${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/tdonnenfeld/web-phd
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Promote current main image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          head=$(gh api repos/tdonnenfeld/web-phd/commits/main --jq .sha)
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            docker buildx imagetools create --tag ghcr.io/tdonnenfeld/web-phd:latest ghcr.io/tdonnenfeld/web-phd:sha-"$GITHUB_SHA"
+          fi
