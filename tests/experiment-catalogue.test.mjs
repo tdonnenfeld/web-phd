@@ -20,3 +20,9 @@ test("four studies cover every active experiment exactly once",()=>{
  assert.equal(ids.length,experiments.length);
  assert.deepEqual([...ids].sort(),experiments.map(e=>e.id).sort());
 });
+
+import {runbooks} from "../src/lib/experiment-runbooks.ts";
+test("each active experiment has a manual execution recipe",()=>{
+ assert.deepEqual(Object.keys(runbooks).sort(),experiments.map(e=>e.id).sort());
+ for(const recipe of Object.values(runbooks))for(const value of Object.values(recipe))assert.ok(value.trim());
+});
