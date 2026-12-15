@@ -55,7 +55,6 @@ export default async function ExperimentsPage({searchParams}: {
             </Link>
           ))}
         </nav>
-        <p><Link href="/results">Stored numerical results</Link></p>
       </aside>
       <div className="study-content">
         {study.id==="S04"&&<StudyPlot study="S04.1"/>}
