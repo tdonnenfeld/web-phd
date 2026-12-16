@@ -1,26 +1,18 @@
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {setTimeout as sleep} from "node:timers/promises";
-import {execFileSync} from "node:child_process";
-import {mkdtemp, readFile, writeFile, rm} from "node:fs/promises";
-import {tmpdir} from "node:os";
-import path from "node:path";
 import pg from "pg";
 
 const origin=process.env.TEST_ORIGIN??"http://127.0.0.1:3100";
 const auth={"Remote-User":"tester"};
 const db=new pg.Pool({connectionString:process.env.DATABASE_URL});
 const marker="CI-"+randomUUID();
-const dir=await mkdtemp(path.join(tmpdir(),"phd-test-"));
-function run(script,...args){
-  return execFileSync(process.execPath,["scripts/"+script,...args],{encoding:"utf8"});
-}
 try {
   for(let i=0;i<60;i++){
     try {if((await fetch(origin+"/")).status===401)break;}catch{}
     await sleep(1000);
   }
-  for(const route of ["/","/journal","/literature","/history","/repositories","/results"]){
+  for(const route of ["/","/journal","/literature","/history","/repositories","/data","/schemas","/results"]){
     assert.equal((await fetch(origin+route)).status,401);
     assert.equal((await fetch(origin+route,{headers:auth})).status,200);
   }
@@ -86,7 +78,12 @@ try {
   assert((await studyPage.text()).includes("Distortion through the reconstruction pipeline"));
   const absentStudy=await fetch(origin+"/experiments?study=S01",{headers:auth});
   assert((await absentStudy.text()).includes("No matching measurements imported into the database yet."));
-  const page=await fetch(origin+"/results?metric=range_normalized_mse&stage=reconstruction",{headers:auth});
+  const oldResults=await fetch(origin+"/results?metric=mse",{headers:auth,redirect:"manual"});
+  assert.equal(oldResults.status,307);
+  const target=new URL(oldResults.headers.get("location"),origin);
+  assert.equal(target.pathname,"/data");
+  assert.equal(target.searchParams.get("metric"),"mse");
+  const page=await fetch(origin+"/data?metric=range_normalized_mse&stage=reconstruction",{headers:auth});
   assert.equal(page.status,200);
   const html=await page.text();
   assert(html.includes("0.123")&&html.includes("sample_0002")&&html.includes("sample_0003"));
@@ -121,5 +118,4 @@ try {
   await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second",marker+"-rd"]]);
   await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second",marker+"-rd"]]);
   await db.end();
-  await rm(dir,{recursive:true,force:true});
 }

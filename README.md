@@ -25,12 +25,11 @@ The embedded read-only Draw.io viewer is loaded from `viewer.diagrams.net` by de
 ## Numerical results
 
 Scientific observations are stored in PostgreSQL with extensible dimensions and
-execution provenance. Initialize with `npm run db:init`. The Data tab (`/data`) opens the visualizer directly. The `/results` page
-also includes the raw observations table and queries across executions. See [scientific observations](docs/scientific-observations.md)
+execution provenance. Initialize with `npm run db:init`. The Data tab (`/data`) opens the visualizer directly. The Data tab also includes the raw observations table and queries across executions. See [scientific observations](docs/scientific-observations.md)
 for the publishing format, historical CSV importer and explicit reset procedure.
 
 ## Existing data
 
-The new baseline does not delete old tables, migration records or artifacts in the existing database. Back them up privately. If the old journal and literature have not been exported, run `npm run db:export-notes -- /tmp/phd-notes-export` against the old database if you need to recover additional historical notes; do not overwrite the current weekly journal or bibliography. The legacy export requires the original tables; it is unnecessary on a new database. Review notes before committing to Git. Historical migrations are available in Git history at commit 70a679c540c0e64901118a26744bf470f6730740.
+The schema does not delete old tables or artifacts. Keep private backups. Historical migration and export tools remain recoverable from Git history; they are not part of the active application.
 
 See [deployment](docs/deployment.md).

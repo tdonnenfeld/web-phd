@@ -6,9 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:results": "node --env-file-if-exists=.env scripts/results.mjs",
-    "db:export-notes": "node --env-file-if-exists=.env scripts/export-notes.mjs",
-    "db:init": "node --env-file-if-exists=.env scripts/results.mjs init"
+    "db:init": "node --env-file-if-exists=.env scripts/init-db.mjs"
   },
   "dependencies": {
     "next": "^16.5.1",

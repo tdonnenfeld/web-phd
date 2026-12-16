@@ -1,13 +1,4 @@
--- New baseline. Compatible with the existing Prisma-created table.
--- Safe to run again; never drops, truncates or overwrites existing data.
-CREATE TABLE IF NOT EXISTS public."ResearchStudy" (
-  id TEXT PRIMARY KEY,
-  metadata JSONB NOT NULL,
-  tables JSONB NOT NULL,
-  "importedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-
+-- Scientific schema; safe to apply repeatedly. Never deletes existing data.
 -- Scientific observations are queried across runs. Run IDs are provenance only.
 CREATE TABLE IF NOT EXISTS public.metric_definitions (
   metric TEXT PRIMARY KEY CHECK (metric ~ '^[a-z][a-z0-9_]*$'),

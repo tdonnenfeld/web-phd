@@ -3,9 +3,7 @@
 PostgreSQL is the shared scientific database. Observations are not grouped by
 execution when queried. The run is retained only for provenance and repetitions.
 
-Initialize with `npm run db:init`. The existing ResearchStudy table is retained
-temporarily so the existing read-only results page and CLI continue to work.
-No data is dropped at startup.
+Initialize with `npm run db:init`. Only the scientific observation schema is initialized. Existing historical tables are not modified or dropped.
 
 ## Contract
 
@@ -77,4 +75,4 @@ Each study page contains one live figure using the shared results visualization 
 | S03 | full_compression | range_normalized_mse | stage | variant: full; requested_ratio |
 | S04 | slab_convergence | mse | variant | stage: reconstruction; reference: slab_32rows; same physical detector row |
 
-S01 and S04 require their own historical imports; a missing-data message is intentional until measurements are available. S04 is a convergence diagnostic against the 32-row reference, not a proof of compressed or full-acquisition equivalence. The generic /results explorer remains available for arbitrary figures.
+S01 and S04 require their own historical imports; a missing-data message is intentional until measurements are available. S04 is a convergence diagnostic against the 32-row reference, not a proof of compressed or full-acquisition equivalence. The generic /data explorer remains available for arbitrary figures.
