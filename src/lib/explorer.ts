@@ -5,6 +5,7 @@ const filterKeys=["stage","codec","requested_ratio","rows","representation","pha
 const rateKeys=["bps","actual_ratio","requested_bps","requested_ratio"];
 const ordered=(v:string[])=>[...new Set(v)].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
 type Candidate={protocol:string;metric:string;axis:string};
+type ExplorerMeta={x:string;y:string;xAxes:string[];yAxes:string[];metric:string;metrics:string[];stage:string;stages:string[];ratio:string;ratios:string[];samples:string[];filters:Record<string,string>;filterOptions:Record<string,string[]>};
 
 async function candidates():Promise<Candidate[]> {
   const {rows}=await db.query(`
@@ -24,7 +25,7 @@ function filtersFrom(params:URLSearchParams):Record<string,string>{
   catch{return {};}
 }
 
-export async function explorerMeta(params:URLSearchParams){
+export async function explorerMeta(params:URLSearchParams):Promise<ExplorerMeta>{
   const pairs=await candidates();
   const xAxes=coordinates.filter(k=>pairs.some(p=>p.axis===k)).map(k=>"dimension:"+k);
   const x=xAxes.includes(params.get("x")??"")?params.get("x")!:xAxes[0]??"";
@@ -33,7 +34,7 @@ export async function explorerMeta(params:URLSearchParams){
   const yAxes=ordered(choices.map(encode)).sort((a,b)=>preferred.indexOf(a.split(":")[1])-preferred.indexOf(b.split(":")[1]));
   const y=yAxes.includes(params.get("y")??"")?params.get("y")!:yAxes[0]??"";
   const chosen=choices.find(p=>encode(p)===y);
-  const empty={x,y,xAxes,yAxes,metric:"",metrics:[],stage:"",stages:[],ratio:"",ratios:[],samples:[],filters:{},filterOptions:{}};
+  const empty:ExplorerMeta={x,y,xAxes,yAxes,metric:"",metrics:[],stage:"",stages:[],ratio:"",ratios:[],samples:[],filters:{},filterOptions:{}};
   if(!chosen)return empty;
   const {rows}=await db.query(`
     SELECT DISTINCT o.dimensions - ARRAY['slice','bps','actual_ratio','requested_bps','frame'] AS dimensions
