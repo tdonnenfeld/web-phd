@@ -3,10 +3,11 @@ import {useEffect,useMemo,useRef,useState} from "react";
 import {getStudyFigure} from "@/lib/study-figures";
 
 type Options={samples:string[];metrics:string[];dimensions:string[];stages:string[];ratios:string[]};
-type Compatible=Pick<Options,'samples'|'metrics'|'stages'|'ratios'> & {x:string;y:string;yAxes:string[];metric:string;stage:string;ratio:string};
+type Compatible={xAxes?:string[];filters?:Record<string,string>;filterOptions?:Record<string,string[]>} & Pick<Options,'samples'|'metrics'|'stages'|'ratios'> & {x:string;y:string;yAxes:string[];metric:string;stage:string;ratio:string};
 type Point={x:number|string|boolean;y:number|string|boolean;sample:string;run:string;id:string;dimensions:Record<string,unknown>};
 const colors=["#2563eb","#dc2626","#059669","#9333ea","#d97706","#0891b2","#db2777","#64748b"];
 const name=(axis:string)=>axis.split(":")[1]??axis;
+const axisLabel=(axis:string)=>{const [,key,protocol]=axis.split(":");return protocol?key+" — "+protocol.replaceAll("_"," "):name(axis);};
 function download(body:string,type:string,file:string){
   const url=URL.createObjectURL(new Blob([body],{type}));
   const a=document.createElement("a");a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -39,11 +40,12 @@ export default function Visualization({options,study}:{options:Options;study?:st
   const [error,setError]=useState(""),[loading,setLoading]=useState(false);
   const [hover,setHover]=useState<Point|null>(null);
   const svg=useRef<SVGSVGElement>(null);
+  const [filters,setFilters]=useState<Record<string,string>>({});
   const [compatible,setCompatible]=useState<Compatible|null>(null);
   const [resolvedKey,setResolvedKey]=useState("");
   const [optionError,setOptionError]=useState("");
   const selection=new URLSearchParams({x,y,stage,ratio,metric});
-  if(study)selection.set("study",study);
+  if(study)selection.set("study",study);else {selection.set("explore","1");selection.set("filters",JSON.stringify(filters));}
   const selectionKey=selection.toString();
   const ready=resolvedKey===selectionKey;
   useEffect(()=>{
@@ -54,7 +56,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
       .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error??"Cannot load compatible options");return data as Compatible;})
       .then(data=>{
         if(abort.signal.aborted)return;
-        setCompatible(data);
+        setCompatible(data);if(!study)setFilters(data.filters??{});
         setX(data.x);setY(data.y);setMetric(data.metric);setStage(data.stage);setRatio(data.ratio);
         setSamples(old=>{
           const previous=compatible?.samples??options.samples;
@@ -63,7 +65,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
           return kept.length||!old.length?kept:data.samples;
         });
         const next=new URLSearchParams({x:data.x,y:data.y,stage:data.stage,ratio:data.ratio,metric:data.metric});
-        if(study)next.set("study",study);
+        if(study)next.set("study",study);else {next.set("explore","1");next.set("filters",JSON.stringify(data.filters??{}));}
         setResolvedKey(next.toString());
       })
       .catch(e=>{if(!abort.signal.aborted)setOptionError(String(e.message));});
@@ -71,25 +73,25 @@ export default function Visualization({options,study}:{options:Options;study?:st
   },[selectionKey,ready]);
   const available=compatible??options;
   const query=new URLSearchParams({x,y,stage,ratio,metric});
-  if(study)query.set("study",study);
+  if(study)query.set("study",study);else {query.set("explore","1");query.set("filters",JSON.stringify(filters));}
   samples.forEach(s=>query.append("sample",s));
   const queryString=query.toString();
   useEffect(()=>{
     const abort=new AbortController();setHover(null);setPoints([]);setOmitted(0);setError("");
-    if(!ready||!samples.length||!axes.includes(x)||!axes.includes(y)){setLoading(false);return;}
+    if(!ready||!samples.length||!(figure?axes.includes(x)&&axes.includes(y):compatible?.xAxes?.includes(x)&&compatible.yAxes.includes(y))){setLoading(false);return;}
     setLoading(true);
     fetch("/api/visualizations/data?"+queryString,{signal:abort.signal})
       .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error??"Query failed");return data;})
       .then(data=>{if(!abort.signal.aborted){setPoints(data.points);setOmitted(data.omitted);setLoading(false);}})
       .catch(e=>{if(!abort.signal.aborted){setError(String(e.message));setLoading(false);}});
     return ()=>abort.abort();
-  },[queryString,samples.length,x,y,axes.includes(x),axes.includes(y),ready]);
+  },[queryString,samples.length,x,y,compatible,ready]);
   const plotted=useMemo(()=>points.filter(p=>(!logX||typeof p.x!=="number"||p.x>0)&&(!logY||typeof p.y!=="number"||p.y>0)),[points,logX,logY]);
   const cx=coordinate(plotted.map(p=>p.x),logX,figure?.order),cy=coordinate(plotted.map(p=>p.y),logY);
   const left=100,right=940,top=24,bottom=420;
   const px=(p:Point)=>left+cx.position(p.x)*(right-left),py=(p:Point)=>bottom-cy.position(p.y)*(bottom-top);
   const color=(s:string)=>colors[options.samples.indexOf(s)%colors.length]??colors[0];
-  const distinguish=figure?.distinguish||"";
+  const distinguish=figure?.distinguish||(!figure?Object.keys(compatible?.filterOptions??{}).find(k=>!filters[k]&&["codec","stage","rows","phase","output_stage","representation","requested_ratio"].includes(k)&&((compatible?.filterOptions?.[k]?.length??0)===2))??"":"");
   const styleValue=(p:Point)=>distinguish?String(p.dimensions[distinguish]??"unspecified"):"";
   const styles=[...new Set(plotted.map(styleValue))].sort();
   const alternate=(p:Point)=>styles.indexOf(styleValue(p))%2===1;
@@ -119,7 +121,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
     doc.write('<!doctype html><html><head><title>Scientific graph</title><style>@page{size:A4 landscape;margin:12mm}body{font:12pt Arial,sans-serif;color:#222;margin:0}h1{font-size:18pt;margin:0 0 8px}p{font-size:10pt;margin:0 0 8px}svg{display:block;width:100%;height:auto;max-height:155mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body></body></html>');
     doc.close();
     const title=doc.createElement("h1");
-    title.textContent=figure?.title??name(y)+" vs "+name(x);
+    title.textContent=figure?.title??axisLabel(y)+" vs "+name(x);
     doc.body.appendChild(title);
     const caption=doc.createElement("p");
     caption.textContent=[study,figure?.description,stage&&"Stage: "+stage,ratio&&"Requested ratio: "+ratio,plotted.length+" plotted observations"].filter(Boolean).join(" · ");
@@ -130,21 +132,21 @@ export default function Visualization({options,study}:{options:Options;study?:st
     target.addEventListener("afterprint",()=>frame.remove(),{once:true});
     target.requestAnimationFrame(()=>{target.focus();target.print();});
   };
-  const axisSelect=(value:string,change:(v:string)=>void,choices:string[],disabled=false)=><select value={value} disabled={disabled} onChange={e=>change(e.target.value)}><optgroup label="Dimensions">{choices.filter(a=>a.startsWith("dimension:")).map(a=><option key={a} value={a}>{name(a)}</option>)}</optgroup><optgroup label="Metrics">{choices.filter(a=>a.startsWith("metric:")).map(a=><option key={a} value={a}>{name(a)}</option>)}</optgroup></select>;
+  const axisSelect=(value:string,change:(v:string)=>void,choices:string[],disabled=false)=><select value={value} disabled={disabled} onChange={e=>change(e.target.value)}><optgroup label="Dimensions">{choices.filter(a=>a.startsWith("dimension:")).map(a=><option key={a} value={a}>{name(a)}</option>)}</optgroup><optgroup label="Metrics">{choices.filter(a=>a.startsWith("metric:")).map(a=><option key={a} value={a}>{axisLabel(a)}</option>)}</optgroup></select>;
   return <section style={{marginBottom:32}}>
     <h2>{figure?.title??"Visualization"}</h2>
     {figure&&<p>{figure.description}</p>}
     {figure&&(!options.samples.length||!axes.includes(x)||!axes.includes(y))?<p>No matching measurements imported into the database yet.</p>:<>
     <div style={{display:"flex",flexWrap:"wrap",gap:12,alignItems:"center"}}>
-      {!figure&&<><label>X axis {axisSelect(x,setX,axes)}</label><label>Y axis {axisSelect(y,setY,compatible?.yAxes??[],!ready)}</label></>}
+      {!figure&&<><label>X axis {axisSelect(x,v=>{setX(v);setFilters({});},compatible?.xAxes??[],!ready)}</label><label>Y axis {axisSelect(y,v=>{setY(v);setFilters({});},compatible?.yAxes??[],!ready)}</label></>}
       {x.startsWith("dimension:")&&y.startsWith("dimension:")&&<label>Source metric <select value={metric} disabled={!ready} onChange={e=>setMetric(e.target.value)}>{available.metrics.map(m=><option key={m}>{m}</option>)}</select></label>}
       <details style={{position:"relative"}}><summary>Samples ({samples.length}/{available.samples.length})</summary>
         <div style={{padding:8,border:"1px solid currentColor",maxHeight:220,overflow:"auto"}}>
           <button type="button" disabled={!ready} onClick={()=>setSamples(available.samples)}>All</button>{" "}<button type="button" disabled={!ready} onClick={()=>setSamples([])}>Clear</button>
           {available.samples.map(s=><label key={s} style={{display:"block"}}><input type="checkbox" checked={samples.includes(s)} disabled={!ready} onChange={e=>setSamples(old=>e.target.checked?[...old,s]:old.filter(v=>v!==s))}/> {s}</label>)}
         </div></details>
-      {!figure&&<label>Stage <select value={stage} disabled={!ready} onChange={e=>setStage(e.target.value)}><option value="">All</option>{available.stages.map(s=><option key={s}>{s}</option>)}</select></label>}
-      {(!figure||figure.ratio!==undefined)&&<label>Ratio <select value={ratio} disabled={!ready} onChange={e=>setRatio(e.target.value)}>{(!figure||figure.ratio==="")&&<option value="">All</option>}{available.ratios.map(r=><option key={r}>{r}</option>)}</select></label>}
+      {!figure&&Object.entries(compatible?.filterOptions??{}).map(([key,values])=><label key={key}>{key.replaceAll("_"," ")} <select value={filters[key]??""} disabled={!ready} onChange={e=>setFilters(old=>({...old,[key]:e.target.value}))}>{!(key==="stage"&&name(y)==="mse")&&<option value="">All</option>}{values.map(value=><option key={value}>{value}</option>)}</select></label>)}
+      {(figure&&figure.ratio!==undefined)&&<label>Ratio <select value={ratio} disabled={!ready} onChange={e=>setRatio(e.target.value)}>{(!figure||figure.ratio==="")&&<option value="">All</option>}{available.ratios.map(r=><option key={r}>{r}</option>)}</select></label>}
       <label><input type="checkbox" checked={logX} onChange={e=>setLogX(e.target.checked)}/> Log X</label>
       <label><input type="checkbox" checked={logY} onChange={e=>setLogY(e.target.checked)}/> Log Y</label>
       <label><input type="checkbox" checked={lines} onChange={e=>setLines(e.target.checked)}/> Connect points</label>
@@ -177,7 +179,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
           <text x="32" y="4" fontSize="12" fill="#222">{s}</text>
         </g>)}
       </svg>
-      <p style={{minHeight:24}}>{hover?`${hover.sample} · ${name(x)}=${hover.x} · ${figure?.yLabel??name(y)}=${hover.y} · ${styleValue(hover)?styleValue(hover)+" · ":""}${hover.run}`:"Hover over a point for its value and run."}</p>
+      <p style={{minHeight:24}}>{hover?`${hover.sample} · ${name(x)}=${hover.x} · ${figure?.yLabel??name(y)}=${hover.y} · ${Object.entries(hover.dimensions).filter(([k])=>Object.hasOwn(compatible?.filterOptions??{},k)).map(([k,v])=>k+"="+v).join(" · ")} · ${hover.run}`:"Hover over a point for its value and run."}</p>
       <button onClick={csv}>Export CSV</button>{" "}<button onClick={exportSvg}>Export SVG</button>{" "}<button type="button" onClick={printGraph}>Print graph</button>
     </>}
     </>}

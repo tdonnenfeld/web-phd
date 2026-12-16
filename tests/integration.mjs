@@ -108,6 +108,22 @@ try {
   const rdChart=await fetch(origin+"/api/visualizations/data?"+rdQuery,{headers:auth});
   assert.equal(rdChart.status,200);
   assert((await rdChart.json()).points.some(p=>p.run===marker+"-rd"&&p.y===34.68));
+  const explorer=new URLSearchParams({explore:"1",x:"dimension:sample",y:"metric:range_normalized_mse:full_compression"});
+  const explorerOptions=await fetch(origin+"/api/visualizations/meta?"+explorer,{headers:auth});
+  assert.equal(explorerOptions.status,200);
+  const scientific=await explorerOptions.json();
+  assert(scientific.xAxes.includes("dimension:sample"));
+  assert(!scientific.xAxes.includes("dimension:variant"));
+  assert(!scientific.xAxes.includes("dimension:reference"));
+  assert(scientific.yAxes.includes("metric:range_normalized_mse:full_compression"));
+  assert(!scientific.yAxes.some(a=>a.startsWith("dimension:")));
+  explorer.append("sample","sample_0002");
+  explorer.append("sample","sample_0003");
+  const explored=await fetch(origin+"/api/visualizations/data?"+explorer,{headers:auth});
+  assert.equal(explored.status,200);
+  assert.equal((await explored.json()).points.length,2);
+  explorer.set("x","dimension:reference");
+  assert.equal((await fetch(origin+"/api/visualizations/data?"+explorer,{headers:auth})).status,400);
   viz.set("x","invalid");
   assert.equal((await fetch(origin+"/api/visualizations/data?"+viz,{headers:auth})).status,400);
   for(const route of ["/api/studies","/api/journal","/api/literature"]){
