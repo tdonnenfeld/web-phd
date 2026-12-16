@@ -19,9 +19,6 @@ jobs:
           DEV_AUTH_BYPASS: "false"
           ALLOWED_USER: theo
 
-
-
-
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 12

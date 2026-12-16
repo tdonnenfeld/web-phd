@@ -2,7 +2,7 @@ import Link from "next/link";
 import {MarkdownPage} from "@/components/markdown-page";
 import {getStudyFigure} from "@/lib/study-figures";
 import {visualizationOptions} from "@/lib/visualizations";
-import Visualization from "../results/visualization";
+import Visualization from "@/components/visualization";
 
 export const dynamic = "force-dynamic";
 

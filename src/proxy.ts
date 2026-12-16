@@ -12,6 +12,11 @@ export function proxy(request: NextRequest) {
   if (!localBypass && (!allowed || login !== allowed)) return new NextResponse("Unauthorized", { status: 401 });
   const pathname = request.nextUrl.pathname;
   if (pathname === "/") return NextResponse.redirect(new URL("/experiments", request.url));
+  if (pathname === "/results") {
+    const target = request.nextUrl.clone();
+    target.pathname = "/data";
+    return NextResponse.redirect(target);
+  }
   if (pathname === "/history" || pathname.startsWith("/journal/")) {
     return NextResponse.redirect(new URL("/journal", request.url));
   }
