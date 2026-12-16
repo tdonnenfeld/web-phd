@@ -56,7 +56,7 @@ export default async function ExperimentsPage({searchParams}: {
           ))}
         </nav>
       </aside>
-      <div className="study-content">
+      <div className="study-content experiment-notebook">
         {study.id==="S04"&&<StudyPlot study="S04.1"/>}
         <StudyPlot study={study.id}/>
         <MarkdownPage file={"experiments/" + study.id + ".md"}/>
