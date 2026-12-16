@@ -1,0 +1,1 @@
+python -u -c from\ tomo_compression.cli\ import\ main\;\ raise\ SystemExit\(main\(\)\) characterize /inputs --pattern PCO_EDGE_tomography_data_\*.tiff --out /run/output 
