@@ -62,3 +62,13 @@ img, svg { max-width: 100%; }
   .schemas-sidebar { max-height: 30dvh; }
   .schema-viewer { height: max(420px, 65dvh); }
 }
+
+/* Research notebook: scoped to the experiments page. */
+.experiment-notebook .markdown { max-width: 80ch; margin: 32px 0; font-size: 16px; line-height: 1.75; }
+.experiment-notebook .markdown h1 { font-size: 30px; margin: 0 0 16px; }
+.experiment-notebook .markdown h2 { margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
+.experiment-notebook .markdown h3 { margin: 28px 0 8px; font-size: 18px; }
+.experiment-notebook .markdown p, .experiment-notebook .markdown ul { margin: 12px 0; }
+.experiment-notebook .markdown pre { padding: 14px 16px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+.experiment-notebook .markdown :not(pre) > code { background: #f3f4f6; padding: 2px 4px; border-radius: 3px; font-size: .88em; }
+.experiment-notebook .markdown blockquote { margin-left: 0; padding-left: 16px; border-left: 3px solid #d1d5db; color: var(--muted); }
