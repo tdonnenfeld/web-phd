@@ -58,6 +58,33 @@ class FullCompressionImportTests(unittest.TestCase):
         self.assertEqual(len([row for row in records if row["metric"] == "slice_mse"]), 2)
         self.assertEqual(len({(r["metric"], json.dumps(r["dimensions"], sort_keys=True)) for r in records}), len(records))
 
+    def set_legacy_geometry(self):
+        path = self.output / "geometry.json"
+        geometry = json.loads(path.read_text())
+        for field in ("codec_profile", "codec_method", "group_size", "spectral_levels", "normalization_mode", "bitrate_basis", "reversible"):
+            del geometry[field]
+        geometry.update({"method": "alba_calibrated", "dataset_id": "sample_0001"})
+        path.write_text(json.dumps(geometry))
+
+    def test_verified_legacy_profile(self):
+        self.set_legacy_geometry()
+        (self.run / "scientific-commit.txt").write_text("9d994539a785a9590a297b34cf12b2b2879a578f")
+        records = list(publish.full_compression(self.root))
+        self.assertEqual(len(records), 19)
+        for record in records:
+            dims = record["dimensions"]
+            self.assertEqual(dims["transform"], "mct")
+            self.assertEqual(dims["codec_profile"], "legacy_acquisition_wide_mct_v1")
+            self.assertEqual(dims["spectral_levels"], 2)
+            self.assertTrue(dims["reversible"])
+            self.assertEqual(dims["codestream_scope"], "acquisition")
+            self.assertEqual(dims["normalization"], "advanced")
+
+    def test_unverified_legacy_profile_rejected(self):
+        self.set_legacy_geometry()
+        with self.assertRaisesRegex(ValueError, "unverified scientific revision"):
+            list(publish.full_compression(self.root))
+
     def test_incomplete_slices(self):
         self.write_rows("slices_ratio_2.csv", [{"slice": 0, "bps": 8, "mse": 1.0}])
         with self.assertRaisesRegex(ValueError, "Incomplete slices"):

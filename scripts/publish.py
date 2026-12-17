@@ -106,16 +106,36 @@ def full_compression(directory):
         ratios = {float(r) for r in completed}
         if not ratios or len(ratios) != len(completed) or any(not math.isfinite(r) or r <= 1 for r in ratios):
             raise ValueError(f"Invalid completed ratios in {folder}")
-        if "--sample-id" in command and command[command.index("--sample-id") + 1] != sample:
+        if (geometry.get("dataset_id", sample) != sample or
+                "--sample-id" in command and command[command.index("--sample-id") + 1] != sample):
             raise ValueError(f"Sample mismatch in {folder}")
-        method = geometry["codec_method"]
+        commit = (folder / "scientific-commit.txt").read_text().strip()
+        container = (folder / "container.sha256").read_text().split()[0]
+        if not re.fullmatch(r"[a-fA-F0-9]{40}", commit) or not re.fullmatch(r"[a-fA-F0-9]{64}", container):
+            raise ValueError(f"Invalid provenance in {folder}")
         algorithm = geometry["algorithm"]
-        normalization = geometry["normalization_mode"]
         cor_mode = command[command.index("--cor-mode") + 1]
+        if "codec_method" in geometry:
+            codec = geometry
+            normalization = geometry["normalization_mode"]
+            if codec["bitrate_basis"] != "jpeg2000_payload" or codec["reversible"] is not False:
+                raise ValueError(f"Unexpected coding basis in {folder}")
+            legacy = False
+        elif commit == "9d994539a785a9590a297b34cf12b2b2879a578f":
+            # Verified against pipeline/full_acquisition.py and pipeline/codec.py
+            # at this exact revision: one acquisition-wide rate-limited codestream,
+            # four interleaved components, reversible spatial/spectral transforms,
+            # Mstage_xforms:I25={DWT,1,4,2,0}. Not the later S02 lossy profile.
+            codec = {"codec_method": "mct", "codec_profile": "legacy_acquisition_wide_mct_v1",
+                     "group_size": 4, "spectral_levels": 2, "reversible": True,
+                     "bitrate_basis": "jpeg2000_payload"}
+            normalization = command[command.index("--normalization-mode") + 1]
+            legacy = True
+        else:
+            raise ValueError(f"Missing codec profile for unverified scientific revision {commit} in {folder}")
+        method = codec["codec_method"]
         if method not in {"mct", "independent"} or algorithm not in {"gridrec", "sirt", "fbp"} or normalization not in {"advanced", "standard"} or cor_mode not in {"alba", "single", "tilted"}:
             raise ValueError(f"Unrecognized codec or reconstruction configuration in {folder}")
-        if geometry["bitrate_basis"] != "jpeg2000_payload" or geometry["reversible"] is not False:
-            raise ValueError(f"Unexpected coding basis in {folder}")
         for flag, value in (("--method", method), ("--algorithm", algorithm), ("--normalization-mode", normalization)):
             if flag in command and command[command.index(flag) + 1] != value:
                 raise ValueError(f"Command/geometry mismatch for {flag} in {folder}")
@@ -126,20 +146,19 @@ def full_compression(directory):
                 raise ValueError(f"Command/completion ratio mismatch in {folder}")
         if len(geometry["shape"]) != 3 or any(not isinstance(n, int) or n <= 0 for n in geometry["shape"]):
             raise ValueError(f"Invalid acquisition shape in {folder}")
-        commit = (folder / "scientific-commit.txt").read_text().strip()
-        container = (folder / "container.sha256").read_text().split()[0]
-        if not re.fullmatch(r"[a-fA-F0-9]{40}", commit) or not re.fullmatch(r"[a-fA-F0-9]{64}", container):
-            raise ValueError(f"Invalid provenance in {folder}")
         metadata = {"source": "hefest", "protocol": "full_compression", "study": "S03",
                     "scientific_commit": commit, "container_sha256": container,
                     "directory": folder.name, "command": command, "geometry": geometry}
         base = {"sample": sample, "variant": "full", "codec": "kakadu", "transform": method,
                 "compression_domain": "projection", "reference": "uncompressed_s03_same_pipeline_v1",
                 "algorithm": algorithm, "cor_mode": cor_mode, "normalization": normalization,
-                "codec_profile": geometry["codec_profile"], "group_size": int(geometry["group_size"]),
-                "bitrate_basis": geometry["bitrate_basis"], "reversible": False}
-        if geometry.get("spectral_levels") is not None:
-            base["spectral_levels"] = int(geometry["spectral_levels"])
+                "codec_profile": codec["codec_profile"], "group_size": int(codec["group_size"]),
+                "bitrate_basis": codec["bitrate_basis"], "reversible": codec["reversible"]}
+        if legacy:
+            base["codestream_scope"] = "acquisition"
+            metadata["codec_configuration"] = codec
+        if codec.get("spectral_levels") is not None:
+            base["spectral_levels"] = int(codec["spectral_levels"])
         if geometry.get("num_iter") is not None:
             base["num_iter"] = int(geometry["num_iter"])
         if "--center" in command:
