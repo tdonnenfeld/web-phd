@@ -22,9 +22,9 @@ Mirror this route in external Ansible deployment if it manages Compose.
 Do not bypass Authelia for other routes. Without this router, the normal
 public URL still requires Authelia. See scientific-observations.md.
 
-## Private Draw.io schemas
+## Versioned Draw.io schemas
 
-Create a directory on Palma (default: `/opt/services/phd-data/schemas`) and copy the Draw.io files there. Ensure the container can read them. The included Compose file mounts that directory read-only at `/app/data/schemas`. If external Ansible automation manages Compose, mirror this mount and `SCHEMAS_DIRECTORY` there. Set `SCHEMAS_DIR` in the Compose environment to override the host path.
+Commit approved `.drawio` project files in `src/content/schemas/`. The Docker image already includes `src/content/` and needs no schema bind mount. Remove obsolete `SCHEMAS_DIRECTORY` and `/app/data/schemas` mounts from external deployment automation when convenient. Preserve any original diagrams on Palma until they have been reviewed and committed; do not delete the old directory automatically. This repository is public: only commit files intended for public release.
 
 ## Private journal assets
 

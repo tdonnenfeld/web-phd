@@ -36,7 +36,7 @@ host mount. The Markdown text itself is still versioned in Git.
 
 ## Schemas
 
-The Schemas tab lists `.drawio` files automatically. For local development, put files in `data/schemas/` (ignored by Git). On Palma, use `/opt/services/phd-data/schemas/`, or configure `SCHEMAS_DIR` for the Compose bind mount. Files stay outside the public Git repository. The mounted directory is read-only in the web container. New files appear on page reload without rebuilding.
+The Schemas tab lists `.drawio` project files committed in `src/content/schemas/`. Add or edit the original Draw.io files there and commit them like the Markdown notebook. The existing Docker build includes `src/content/`, so deployments include the matching revision without a machine-specific mount. Changes appear locally on reload and in production after the new image is deployed. **This repository is public; commit only diagrams approved for public release.**
 
 The embedded read-only Draw.io viewer is loaded from `viewer.diagrams.net` by default; the diagram is passed in the URL fragment. Set `DRAWIO_VIEWER_URL` to a trusted self-hosted viewer if required for confidential diagrams. The browser needs access to the configured viewer.
 
