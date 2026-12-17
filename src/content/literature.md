@@ -9,6 +9,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** J. Synchrotron Rad.
 - **Image type:** Absorption CT
 - **Status:** Read
+- **PDF:** IMPACT_OF_LOSSY_COMPRESSION_OF_X_RAY_PROJECTIONS_ONTO_RECONSTRUCTED_TOMOGRAPHIC_SLICES.pdf
 
 **Notes**
 
@@ -26,6 +27,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** Measurement Science and Technology
 - **Image type:** Synchrotron μCT
 - **Status:** Read
+- **PDF:** ABOUT_A_METHOD_FOR_COMPRESSING_X_RAY_COMPUTED_MICROTOMOGRAPHY_DATA.pdf
 
 **Notes**
 
@@ -38,6 +40,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** SCA/HPCAsia 2026 (ACM)
 - **Image type:** X-ray CT (synchrotron)
 - **Status:** Not read
+- **PDF:** ROIX_COMP_OPTIMIZING_X_RAY_COMPUTED_TOMOGRAPHY_IMAGING_STRATEGY_FOR_DATA_REDUCTION_AND_RECONSTRUCTION.pdf
 
 **Notes**
 
@@ -50,6 +53,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** IWORID 2024 (conference poster)
 - **Image type:** Synchrotron μCT
 - **Status:** Not read
+- **PDF:** PERCEPTUAL_EVALUATION_OF_LOSSY_COMPRESSION_TECHNIQUES_IN_SYNCHROTRON_TOMOGRAPHY_BRIDGING_VISUAL_AND_QUANTITATIVE_MEASURES.pdf
 
 ## Understanding and Controlling the Effect of Lossy Raw Data Compression on CT Images
 
@@ -60,14 +64,6 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Status:** Not read
 - **PDF:** UNDERSTANDING_AND_CONTROLLING_THE_EFFECT_OF_LOSSY_RAW_DATA_COMPRESSION_ON_CT_IMAGES.pdf
 
-## Distributed Tomographic Reconstruction with Quantization
-
-- **Authors:** R. Miao, S. Aslan, E. Koyuncu & D. Gürsoy
-- **Year:** 2026
-- **Journal:** Journal of Parallel and Distributed Computing
-- **Image type:** Tomography (benchmark images)
-- **Status:** Not read
-
 ## A New Method for Computed Tomography Image Compression Using Adjacent Slice Data
 
 - **Authors:** H. Lee et al.
@@ -75,14 +71,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** Investigative Radiology
 - **Image type:** Medical CT
 - **Status:** Not read
-
-## Objective Index of Image Fidelity for JPEG2000 Compressed Body CT Images
-
-- **Authors:** Y. H. Kim et al.
-- **Year:** 2009
-- **Journal:** Medical Physics
-- **Image type:** Medical CT
-- **Status:** Not read
+- **PDF:** A_NEW_METHOD_FOR_COMPUTED_TOMOGRAPHY_IMAGE_COMPRESSION_USING_ADJACENT_SLICE_DATA.pdf
 
 ## TomoPy: A Framework for the Analysis of Synchrotron Tomographic Data
 
@@ -91,6 +80,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** J. Synchrotron Rad.
 - **Image type:** Synchrotron CT
 - **Status:** Read
+- **PDF:** TOMOPY_A_FRAMEWORK_FOR_THE_ANALYSIS_OF_SYNCHROTRON_TOMOGRAPHIC_DATA.pdf
 
 **Notes**
 
@@ -103,14 +93,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** J. Digit. Imaging
 - **Image type:** Medical CT
 - **Status:** Not read
-
-## Real-Time Diffraction Computed Tomography Data Reduction
-
-- **Authors:** J. Kieffer, S. Petitdemange & T. Vincent
-- **Year:** 2018
-- **Journal:** J. Synchrotron Rad.
-- **Image type:** Diffraction CT (XRD-CT)
-- **Status:** Not read
+- **PDF:** COMPUTED_TOMOGRAPHY_IMAGE_COMPRESSIBILITY_AND_LIMITATIONS_OF_COMPRESSION_RATIO_BASED_GUIDELINES.pdf
 
 ## D-CNN and VQ-VAE Autoencoders for Compression and Denoising of Industrial X-Ray Computed Tomography Images
 
@@ -119,12 +102,4 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** ECAI 2025 proceedings / FAIA
 - **Image type:** Industrial XCT
 - **Status:** Not read
-
-## Data Reduction and Processing for Photon Science Detectors
-
-- **Authors:** D. Pennicard, V. Rahmani & H. Graafsma
-- **Year:** 2024
-- **Journal:** Frontiers in Physics
-- **Image type:** Photon science / synchrotron detectors
-- **Status:** Not read
-
+- **PDF:** D_CNN_AND_VQ_VAE_AUTOENCODERS_FOR_COMPRESSION_AND_DENOISING_OF_INDUSTRIAL_X_RAY_COMPUTED_TOMOGRAPHY_IMAGES.pdf

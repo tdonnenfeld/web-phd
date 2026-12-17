@@ -18,3 +18,18 @@ test("four Markdown studies contain all active experiment recipes",()=>{
   assert.doesNotMatch(text,/^#{1,6}\s+E\d+[a-z]?\b/m,name+": legacy experiment heading");
  }
 });
+
+
+test("each literature entry references a distinct PDF filename",()=>{
+ const papers=readFileSync("src/content/literature.md","utf8").split(/^## /m).slice(1);
+ assert(papers.length>0);
+ const names=new Set();
+ for(const paper of papers){
+  const fields=[...paper.matchAll(/^- \*\*PDF:\*\* (.+)$/gm)];
+  assert.equal(fields.length,1,paper.split("\n")[0]);
+  const name=fields[0][1].trim();
+  assert.match(name,/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.pdf$/i);
+  assert(!names.has(name),name+": duplicate PDF");
+  names.add(name);
+ }
+});
