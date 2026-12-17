@@ -52,8 +52,21 @@ uses only the standard library, batches by run, and can be copied to any worker.
 
 ```bash
 python3 scripts/publish.py --historical results/hefest/full_compression
+python3 scripts/publish.py --projection-rd results/hefest/studies
+python3 scripts/publish.py --full-compression --dry-run results/hefest/studies
+python3 scripts/publish.py --full-compression results/hefest/studies
 python3 scripts/publish.py observations.jsonl
 ```
+
+The unified S03 importer reads completed full-acquisition Hefest run directories
+(with their command, scientific commit, container checksum, geometry and
+completion marker). It validates the full stage, transition and slice
+coverage before publishing. The new S03 run IDs are distinct from historical
+runs, and the codec profile and same-pipeline reference are explicit; do not
+pool them with the historical acquisition-wide MCT runs by sample and bitrate
+alone. The dry run performs no database writes. Existing S01 summary JSONL
+and historical S04.1 spatial-representativeness observations are independent
+of this importer.
 
 Generic JSONL records contain run_id, metadata, metric, value and dimensions.
 Repeated publication of identical observations is safe; conflicting values or
