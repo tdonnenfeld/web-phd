@@ -32,7 +32,8 @@ try {
   assert(journalHtml.includes("December 2026"));
   assert(journalHtml.includes("September 2026"));
   assert(journalHtml.indexOf("December 2026") < journalHtml.indexOf("September 2026"));
-  assert(journalHtml.includes("Retrospective journal reconstruction"));
+  const weeklyIds=[...(await readFile("src/content/journal.md","utf8")).matchAll(/^## (\d{4}-W\d{2})\b/gm)].map(match=>match[1]).sort();
+  assert(journalHtml.includes("<h1>"+weeklyIds.at(-1)+" "));
   // Versioned assets: exercise the route, bytes and journal image rendering.
   const assetsRoot=path.join(process.cwd(),"src","content","assets");
   await mkdir(assetsRoot,{recursive:true});
@@ -80,7 +81,8 @@ try {
   const oldWeekHtml = await oldWeek.text();
   assert.equal(oldWeek.status,200);
   assert(oldWeekHtml.includes("Started on 15 September"));
-  assert(!oldWeekHtml.includes("Retrospective journal reconstruction"));
+  assert(oldWeekHtml.includes("<h1>2026-W01 "));
+  assert(!oldWeekHtml.includes("<h1>"+weeklyIds.at(-1)+" "));
   const history = await fetch(origin+"/history",{headers:auth,redirect:"manual"});
   assert.equal(history.status,307);
   assert.equal(new URL(history.headers.get("location"), origin).pathname,"/journal");
