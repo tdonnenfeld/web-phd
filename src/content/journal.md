@@ -57,8 +57,13 @@
 
 ## 2026-W08 · 2–8 November
 
-Fourier analysis committed 2 November
-Evidence: [Fourier analysis](https://github.com/tdonnenfeld/tomo2D/commit/2eec663d1b5b16f31796fd0c57c9dbfe60b55936), [original results](https://github.com/tdonnenfeld/tomo2D/blob/2eec663d1b5b16f31796fd0c57c9dbfe60b55936/out/results.md).
+Questions on how the full reconstruction RD experiment should be run
+
+- Flat fields and dark fields should be compressed or not ?
+- First experiments we'll leave aside DF/FF
+
+Extracting Endor code into scripts so it can be run on hefest
+First operations on hefest SLURM cluster
 
 ## 2026-W09 · 9–15 November
 
