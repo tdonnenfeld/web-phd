@@ -39,7 +39,7 @@ export const studyFigures = {
     protocol: "spatial_representativeness", dimensions: {stage:"reconstruction", reference:"uncompressed_full", variant:"quick_4rows"},
     logX: true, logY: false, lines: true,
     distinguish: "", yLabel:"Signed relative MSE difference (%)", benchmark:0,
-    description: "Four central slices versus the full volume after full-acquisition compression. Positive values overestimate full-volume MSE; negative values underestimate it.",
+    description: "Four central slices versus the full volume after compression. Positive values = subsample overestimates full volume MSE",
   },
   S04: {
     title: "Reconstruction convergence with detector slab height",
@@ -48,7 +48,7 @@ export const studyFigures = {
     logX: false, logY: false, lines: false,
     distinguish: "",
     order: ["quick_4rows","slab_16rows","slab_32rows"],
-    description: "Uncompressed reconstruction MSE on the same physical detector row against the 32-row reference. This does not establish equivalence to a full acquisition.",
+    description: "Uncompressed reconstruction MSE on the same physical detector row against the 32 row reference",
   },
 } satisfies Record<string, {
   title:string; x:string; y:string; protocol:string; dimensions:Record<string,string>;
