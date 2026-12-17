@@ -89,3 +89,47 @@ Each study page contains one live figure using the shared results visualization 
 | S04 | slab_convergence | mse | variant | stage: reconstruction; reference: slab_32rows; same physical detector row |
 
 S01 and S04 require their own historical imports; a missing-data message is intentional until measurements are available. S04 is a convergence diagnostic against the 32-row reference, not a proof of compressed or full-acquisition equivalence. The generic /data explorer remains available for arbitrary figures.
+
+
+## Data visualizer workflow and performance
+
+Use the experiment presets on the Data page for the main scientific questions.
+Axes and filters remain adjustable; the preset is not a new experiment or a
+stored observation. Color, line style and panels are independent display
+choices. Panels share the axis limits. The raw observations table loads only
+when requested.
+
+- The explorer caches the axis catalog and distinct condition metadata for up
+  to 60 seconds, coalescing concurrent requests. Successful ingestion of new
+  observations invalidates the process cache; other processes and direct SQL
+  imports see new options after the TTL. Measurement values are always
+  queried on demand. No result rows are overwritten or averaged.
+- The existing schema remains unchanged apart from additive expression and
+  composite indexes. Run `npm run db:init` against the intended database
+  to install them if already deployed; the indexes are safe to apply repeatedly.
+  Measure representative requests with the browser's Network panel and
+  `Server-Timing` response headers. Slow visualization API requests (>200 ms)
+  are logged without filters, credentials or numerical data. Use EXPLAIN
+  (ANALYZE, BUFFERS) for live query plans before adding more indexes.
+- The visualizer filters by canonical typed JSONB conditions and provenance.
+  Missing legacy metadata is displayed as unspecified rather than inferred.
+  Select a reference, codec profile and run explicitly when interpretations
+  depend on them.
+- Numerical slice curves are displayed with an extrema-preserving preview
+  when dense. The point count indicates this. CSV exports contain every
+  queried observation, including points excluded by log scale; SVG and print
+  export the visible preview. Summary statistics use all points within each
+  run and scientific-condition series (no implicit repetition pooling).
+- Optional matched-rate codec comparisons require the same sample, execution,
+  and non-codec dimensions, with exactly one curve for each selected codec.
+  The candidate is compared with baseline values interpolated linearly in
+  log bitrate, only within the measured overlap. Difference means candidate
+  minus baseline; ratio means candidate divided by baseline (undefined when
+  baseline is zero). The derived CSV includes the two codec configurations.
+  This cannot match separate runs or resolve ambiguous configurations.
+- The PSNR-only optional BD-rate integrates piecewise-linear log-rate vs
+  quality over their common interval. It requires at least four strictly
+  monotonic achieved-rate points in both curves and does not extrapolate.
+  Negative percentages indicate a bitrate saving at equal PSNR. This is
+  intentionally not the traditional cubic-interpolation variant.
+  Derived curves and statistics never modify database values.

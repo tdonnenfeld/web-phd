@@ -13,6 +13,7 @@ jobs:
           node-version: "22"
       - run: npm install --no-audit --no-fund
       - run: node --test tests/content.test.mjs
+      - run: node --experimental-strip-types --test tests/visualizer.test.mjs
       - run: python3 -m unittest discover -s tests -p test_publish.py
       - run: npm run build
         env:

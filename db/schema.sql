@@ -29,6 +29,13 @@ CREATE TABLE IF NOT EXISTS public.observations (
 CREATE INDEX IF NOT EXISTS observations_metric_idx ON public.observations(metric);
 CREATE INDEX IF NOT EXISTS observations_dimensions_idx ON public.observations USING GIN (dimensions);
 CREATE INDEX IF NOT EXISTS observations_sample_idx ON public.observations ((dimensions->>'sample'));
+CREATE INDEX IF NOT EXISTS observations_metric_sample_id_idx
+  ON public.observations (metric, (dimensions->>'sample'), id);
+CREATE INDEX IF NOT EXISTS observations_metric_stage_ratio_idx
+  ON public.observations (metric, (dimensions->>'stage'), (dimensions->>'requested_ratio'));
+CREATE INDEX IF NOT EXISTS scientific_runs_protocol_idx
+  ON public.scientific_runs ((metadata->>'protocol'));
+
 
 -- Deliberately retain repetitions: the consumer chooses a selection policy.
 CREATE OR REPLACE VIEW public.scientific_observations AS

@@ -1,7 +1,12 @@
 import {db} from "./db";
+import {metadataCache} from "./visualization-cache";
 import {getStudyFigure, type StudyFigure} from "./study-figures";
 
-export async function visualizationOptions(figure?: StudyFigure) {
+export function visualizationOptions(figure?: StudyFigure) {
+  return metadataCache.get("options:"+JSON.stringify(figure??null),()=>loadVisualizationOptions(figure));
+}
+
+async function loadVisualizationOptions(figure?: StudyFigure) {
   const {rows:[options]} = await db.query(`
     WITH selected AS (
       SELECT o.* FROM public.observations o JOIN public.scientific_runs r ON r.id=o.run_id
@@ -18,7 +23,12 @@ export async function visualizationOptions(figure?: StudyFigure) {
 }
 
 // Match the graph's axis semantics before exposing selectable filter values.
-export async function compatibleVisualizationOptions(params: URLSearchParams) {
+export function compatibleVisualizationOptions(params: URLSearchParams) {
+  const key=new URLSearchParams(params);key.sort();
+  return metadataCache.get("compatible:"+key.toString(),()=>loadCompatibleVisualizationOptions(params));
+}
+
+async function loadCompatibleVisualizationOptions(params: URLSearchParams) {
   const study=params.get("study"), figure=study?getStudyFigure(study):undefined;
   if(study&&!figure)throw new RangeError("Unknown study figure.");
   const global=await visualizationOptions(figure);
