@@ -2,8 +2,10 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {getStudyFigure} from "@/lib/study-figures";
 import {explorerPresets} from "@/lib/explorer-presets";
-import {axisName,codecComparisons,groupSeries,numericSummary,pointValue,type Point} from "@/lib/plot-math";
+import {axisName,pointValue,type Point} from "@/lib/plot-math";
 import ScientificPlot from "./scientific-plot";
+import CodecComparison,{download,downloadCsv} from "./codec-comparison";
+import SeriesStatistics from "./series-statistics";
 
 type Options={samples:string[];metrics:string[];dimensions:string[];stages:string[];ratios:string[]};
 type Compatible={xAxes?:string[];filters?:Record<string,string>;filterOptions?:Record<string,string[]>} & Pick<Options,"samples"|"metrics"|"stages"|"ratios"> & {x:string;y:string;yAxes:string[];metric:string;stage:string;ratio:string};
@@ -12,16 +14,6 @@ const metricLabels:Record<string,string>={bps:"Bits/sample",requested_bps:"Targe
 const label=(axis:string)=>metricLabels[axisName(axis)]??axisName(axis).replaceAll("_"," ");
 const groupingKeys=["sample","codec","stage","representation","requested_ratio","input_stage","output_stage","phase","variant","transform","codec_profile","reference","algorithm","normalization","cor_mode","source","scientific_commit","run_id"];
 const facetKeys=["sample","stage","requested_ratio","codec","representation","variant","phase"];
-const format=(value:number|null|undefined)=>value==null?"—":Number(value.toPrecision(5)).toString();
-function download(body:string,type:string,file:string){
-  const url=URL.createObjectURL(new Blob([body],{type}));
-  const a=document.createElement("a");a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function downloadCsv(rows:unknown[][],file:string){
-  const cell=(v:unknown)=>{let s=String(v??"");if(typeof v==="string"&&/^[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
-  download(rows.map(row=>row.map(cell).join(",")).join("\n"),"text/csv",file);
-}
-
 export default function Visualization({options,study}:{options:Options;study?:string}){
   const figure=study?getStudyFigure(study):undefined;
   const axes=[...options.dimensions.map(d=>"dimension:"+d),...options.metrics.map(m=>"metric:"+m)];
@@ -49,8 +41,6 @@ export default function Visualization({options,study}:{options:Options;study?:st
   const [facetBy,setFacetBy]=useState("");
   const [showStats,setShowStats]=useState(false);
   const [compare,setCompare]=useState(false);
-  const [baseline,setBaseline]=useState("kakadu"),[candidate,setCandidate]=useState("mct");
-  const [comparisonMode,setComparisonMode]=useState<"difference"|"ratio">("difference");
   const selection=new URLSearchParams({x,y,stage,ratio,metric});
   if(study)selection.set("study",study);else {selection.set("explore","1");selection.set("filters",JSON.stringify(filters));}
   const selectionKey=selection.toString();
@@ -115,21 +105,6 @@ export default function Visualization({options,study}:{options:Options;study?:st
   const automatic=figure?.distinguish||Object.keys(compatible?.filterOptions??{}).find(k=>!filters[k]&&["codec","stage","rows","phase","output_stage","representation","requested_ratio"].includes(k)&&((compatible?.filterOptions?.[k]?.length??0)===2))||"";
   const style=styleBy==="auto"?automatic:groups.includes(styleBy)?styleBy:"";
   const facet=facetKeys.includes(facetBy)&&groups.includes(facetBy)?facetBy:"";
-  const codecs=useMemo(()=>[...new Set(points.flatMap(p=>typeof p.dimensions.codec==="string"?[p.dimensions.codec]:[]))].sort(),[points]);
-  const comparisonAvailable=axisName(x)==="bps"&&["psnr_db","mse","range_normalized_mse"].includes(axisName(y))&&codecs.length>1;
-  const selectedBaseline=codecs.includes(baseline)?baseline:codecs[0]??"";
-  const selectedCandidate=codecs.includes(candidate)&&candidate!==selectedBaseline?candidate:codecs.find(c=>c!==selectedBaseline)??"";
-  const comparisons=useMemo(()=>compare&&comparisonAvailable?codecComparisons(points,selectedBaseline,selectedCandidate,x,y):[],[compare,comparisonAvailable,points,selectedBaseline,selectedCandidate,x,y]);
-  const effectiveComparisonMode=axisName(y)==="psnr_db"?"difference":comparisonMode;
-  const comparisonPoints=useMemo(()=>comparisons.flatMap((pair,i)=>pair.rows.flatMap((row,j)=>{
-    const value=row[effectiveComparisonMode];
-    return typeof value==="number"&&Number.isFinite(value)?[{x:row.rate,y:value,sample:pair.sample,run:pair.run,id:`${i}:${j}`,dimensions:{sample:pair.sample,pair:i}} satisfies Point]:[];
-  })),[comparisons,effectiveComparisonMode]);
-  const statistics=useMemo(()=>showStats?groupSeries(points,x,y).flatMap(group=>{
-    const summary=numericSummary(group.flatMap(p=>typeof p.y==="number"?[p.y]:[]));
-    return summary?[{point:group[0],summary}]:[];
-  }):[],[showStats,points,x,y]);
-
   const applyPreset=(id:string)=>{
     setPresetId(id);setPresetNotice("");
     const preset=explorerPresets.find(p=>p.id===id);
@@ -159,8 +134,6 @@ export default function Visualization({options,study}:{options:Options;study?:st
     const graph=doc.importNode(svg.current,true);graph.querySelector("[data-chart-hover]")?.remove();doc.body.appendChild(graph);
     target.addEventListener("afterprint",()=>frame.remove(),{once:true});target.requestAnimationFrame(()=>{target.focus();target.print();});
   };
-  const comparisonCsv=()=>downloadCsv([["sample","run_id","baseline_settings","candidate_settings","achieved_bps","baseline_interpolated","candidate_measured","difference","ratio","bd_rate_linear_percent","bd_quality_min","bd_quality_max"],...comparisons.flatMap(pair=>pair.rows.map(row=>[pair.sample,pair.run,JSON.stringify(pair.baseline),JSON.stringify(pair.candidate),row.rate,row.baseline,row.candidate,row.difference,row.ratio,pair.bd?.percent,pair.bd?.low,pair.bd?.high]))],"matched-rate-comparison.csv");
-
   return <section style={{marginBottom:32}}>
     <h2>{figure?.title??"Visualization"}</h2>
     {figure&&<p>{figure.description}</p>}
@@ -198,25 +171,8 @@ export default function Visualization({options,study}:{options:Options;study?:st
         <p>{plotted.length.toLocaleString()} points · {omitted} unmatched/missing · {points.length-plotted.length} excluded by log scale</p>
         <ScientificPlot points={plotted} x={x} y={y} xLabel={label(x)} yLabel={figure?.yLabel??label(y)} logX={logX} logY={logY} lines={lines} colorBy={color} styleBy={style} facetBy={facet} benchmark={axisName(y)==="nmse_ratio"?1:undefined} svgRef={svg}/>
         <button onClick={csv}>Export all CSV</button>{" "}<button onClick={exportSvg}>Export SVG</button>{" "}<button type="button" onClick={printGraph}>Print graph</button>
-        <p><label><input type="checkbox" checked={showStats} onChange={e=>setShowStats(e.target.checked)}/> Summary statistics by series</label></p>
-        {showStats&&<><p>Unweighted percentiles of all selected observations, separately by run and scientific condition.</p><div className="table-scroll"><table><thead><tr><th>Sample / run</th><th>Condition</th><th>n</th><th>Min</th><th>P05</th><th>Median</th><th>P95</th><th>Max</th></tr></thead><tbody>
-          {statistics.slice(0,100).map(({point,summary},i)=><tr key={i}><td>{point.sample} · {point.run}</td><td>{Object.entries(point.dimensions).filter(([key])=>["codec","stage","input_stage","output_stage","requested_ratio","variant","representation","codec_profile","reference"].includes(key)&&key!==axisName(x)&&(!["bps","actual_ratio","requested_bps"].includes(axisName(x))||key!=="requested_ratio")).map(([k,v])=>k+": "+v).join(" · ")}</td><td>{summary.count}</td><td>{format(summary.min)}</td><td>{format(summary.p05)}</td><td>{format(summary.median)}</td><td>{format(summary.p95)}</td><td>{format(summary.max)}</td></tr>)}
-        </tbody></table></div>{statistics.length>100&&<p>First 100 series shown; narrow the filters for the remainder.</p>}</>}
-        {comparisonAvailable&&<p><label><input type="checkbox" checked={compare} onChange={e=>setCompare(e.target.checked)}/> Compare codecs at matched bitrate</label></p>}
-        {compare&&comparisonAvailable&&<section style={{marginTop:16}}>
-          <h3>Matched-rate codec comparison</h3>
-          <p>Same sample, run and non-codec conditions only. Baseline is interpolated linearly in log bitrate; no extrapolation or automatic averaging. Positive differences favor the candidate for PSNR, negative differences for error metrics.</p>
-          <div style={{display:"flex",flexWrap:"wrap",gap:12}}>
-            <label>Baseline <select value={selectedBaseline} onChange={e=>setBaseline(e.target.value)}>{codecs.map(c=><option key={c}>{c}</option>)}</select></label>
-            <label>Candidate <select value={selectedCandidate} onChange={e=>setCandidate(e.target.value)}>{codecs.filter(c=>c!==selectedBaseline).map(c=><option key={c}>{c}</option>)}</select></label>
-            <label>Measure <select value={effectiveComparisonMode} onChange={e=>setComparisonMode(e.target.value as "difference"|"ratio")}><option value="difference">Candidate − baseline</option>{axisName(y)!=="psnr_db"&&<option value="ratio">Candidate / baseline</option>}</select></label>
-          </div>
-          {!comparisons.length?<p>No unambiguous matched curves. Select a single setting for each codec, with overlapping achieved rates.</p>:<>
-            {comparisonPoints.length>0&&<ScientificPlot points={comparisonPoints} x={x} y="metric:comparison" xLabel="Achieved bits/sample" yLabel={effectiveComparisonMode==="ratio"?"Candidate / baseline":"Candidate − baseline ("+label(y)+")"} logX={true} logY={false} lines={true} colorBy="sample" styleBy="" facetBy={facet==="sample"?"sample":""} benchmark={effectiveComparisonMode==="ratio"?1:0}/>}
-            {axisName(y)==="psnr_db"&&<><h4>BD-rate (piecewise-linear integration)</h4><p>Negative values mean fewer bits at equal PSNR. Requires four strictly monotonic achieved-rate points per curve and overlapping quality. Not a cubic-interpolation BD-rate implementation.</p><div className="table-scroll"><table><thead><tr><th>Sample</th><th>Run</th><th>Common PSNR (dB)</th><th>BD-rate</th></tr></thead><tbody>{comparisons.map((pair,i)=><tr key={i}><td>{pair.sample}</td><td>{pair.run}</td><td>{pair.bd?format(pair.bd.low)+"–"+format(pair.bd.high):"—"}</td><td>{pair.bd?format(pair.bd.percent)+"%":"Unavailable"}</td></tr>)}</tbody></table></div></>}
-            <button type="button" onClick={comparisonCsv}>Export matched-rate CSV</button>
-          </>}
-        </section>}
+        <SeriesStatistics points={points} x={x} y={y} showStats={showStats} setShowStats={setShowStats}/>
+        <CodecComparison points={points} x={x} y={y} facet={facet} compare={compare} setCompare={setCompare} label={label}/>
       </>}
     </>}
   </section>;
