@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
+import {deflateRawSync} from "node:zlib";
 import {mkdir,mkdtemp,readFile,writeFile,symlink,rm} from "node:fs/promises";
 import path from "node:path";
 import {setTimeout as sleep} from "node:timers/promises";
@@ -27,6 +28,21 @@ try {
   const home = await fetch(origin+"/",{headers:auth,redirect:"manual"});
   assert.equal(home.status,307);
   assert.equal(new URL(home.headers.get("location"), origin).pathname,"/experiments");
+  // The Schemas page reads the original versioned Draw.io project files.
+  const schemaName=marker+".drawio";
+  const schemaFile=path.join("src","content","schemas",schemaName);
+  const schemaXml='<mxfile><diagram name="CI"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/></root></mxGraphModel></diagram></mxfile>';
+  try {
+    await writeFile(schemaFile,schemaXml);
+    const schemaPage=await fetch(origin+"/schemas?"+new URLSearchParams({schema:schemaName}),{headers:auth});
+    assert.equal(schemaPage.status,200);
+    const schemaHtml=await schemaPage.text();
+    assert(schemaHtml.includes('class="schema-viewer"'));
+    const payload=encodeURIComponent(deflateRawSync(encodeURIComponent(schemaXml)).toString("base64"));
+    assert(schemaHtml.includes("#R"+payload));
+  } finally {
+    await rm(schemaFile,{force:true});
+  }
   const journal = await fetch(origin+"/journal",{headers:auth});
   const journalHtml = await journal.text();
   assert(journalHtml.includes("December 2026"));

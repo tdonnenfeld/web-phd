@@ -5,7 +5,7 @@ import {deflateRawSync} from "node:zlib";
 
 export const dynamic = "force-dynamic";
 
-const directory=process.env.SCHEMAS_DIRECTORY || join(process.cwd(),"data","schemas");
+const directory=join(process.cwd(),"src","content","schemas");
 const title=(filename:string)=>filename.replace(/\.drawio$/i,"").replace(/[_-]+/g," ");
 
 export default async function SchemasPage({searchParams}: {
@@ -60,7 +60,7 @@ export default async function SchemasPage({searchParams}: {
       {error?<p role="alert">{error}</p>:viewer?<iframe key={selected}
         className="schema-viewer" title={title(selected)} src={viewer}
         referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin"
-        allowFullScreen/>:<p>Add a .drawio file to the schema directory to display it here.</p>}
+        allowFullScreen/>:<p>Commit a .drawio file in src/content/schemas/ to display it here.</p>}
     </section>
   </div>;
 }
