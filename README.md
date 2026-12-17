@@ -4,7 +4,7 @@ Private Markdown website at https://phd.les12.fr.
 
 ## Edit and run locally
 
-Edit any Markdown file in `src/content/`. Place approved small figures in `public/figures/`.
+Edit any Markdown file in `src/content/`. For private images and PDFs, use the journal asset directory described below. Place only approved repository-public figures in `public/figures/`.
 
 ```bash
 npm install
@@ -15,6 +15,24 @@ npm run dev
 Open http://localhost:3000 (Experiments). Markdown pages need no database.
 
 The weekly journal lives in `src/content/journal.md`. Add entries with headings like `## 2026-W52 · 21–27 December`. The sidebar groups weeks by their Monday's month, newest first; the newest entry is selected by default. Literature lives in `src/content/literature.md`: use `- **Status:** Read` or `- **Status:** Not read` under each paper heading. Missing status defaults to Not read. The sidebar groups read papers first.
+
+## Journal assets
+
+Put private figures in `data/assets/` locally (ignored by Git), or in
+`/opt/services/phd-data/assets/` on Palma. Subdirectories are supported.
+Reference them directly in `src/content/journal.md`:
+
+```markdown
+![Rate-distortion comparison](/assets/2026-W50/rate-distortion.png)
+[Full report](/assets/2026-W50/report.pdf)
+```
+
+PNG, JPEG, WebP, GIF, AVIF and SVG display inline as images; PDFs are linkable.
+Keep each file under 32 MiB. Use URL-encoded spaces (or filenames with hyphens).
+Assets are served only through the authenticated site; no Git commit or image
+rebuild is required when the mounted files change. Use `ASSETS_DIRECTORY` to
+override the local asset directory, or `ASSETS_DIR` to override the Compose
+host mount. The Markdown text itself is still versioned in Git.
 
 ## Schemas
 

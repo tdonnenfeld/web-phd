@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
+import {mkdir,mkdtemp,readFile,writeFile,symlink,rm} from "node:fs/promises";
+import path from "node:path";
 import {setTimeout as sleep} from "node:timers/promises";
 import pg from "pg";
 
@@ -31,6 +33,34 @@ try {
   assert(journalHtml.includes("September 2026"));
   assert(journalHtml.indexOf("December 2026") < journalHtml.indexOf("September 2026"));
   assert(journalHtml.includes("Retrospective journal reconstruction"));
+  // Private journal assets: exercise the exact URL emitted by Markdown.
+  const assetsRoot=process.env.ASSETS_DIRECTORY||path.join(process.cwd(),"data","assets");
+  await mkdir(assetsRoot,{recursive:true});
+  const fixture=await mkdtemp(path.join(assetsRoot,"ci-"));
+  const assetUrl="/assets/"+path.basename(fixture)+"/figure.png";
+  const journalPath="src/content/journal.md";
+  const originalJournal=await readFile(journalPath,"utf8");
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZsAAAAASUVORK5CYII=","base64");
+  try{
+    await writeFile(path.join(fixture,"figure.png"),png);
+    await writeFile(path.join(fixture,"secret.txt"),"not an asset");
+    await symlink(path.resolve(journalPath),path.join(fixture,"outside.png"));
+    assert.equal((await fetch(origin+assetUrl)).status,401);
+    const image=await fetch(origin+assetUrl,{headers:auth});
+    assert.equal(image.status,200);
+    assert.equal(image.headers.get("content-type"),"image/png");
+    assert.equal(image.headers.get("cache-control"),"private, no-store");
+    assert.deepEqual(Buffer.from(await image.arrayBuffer()),png);
+    for(const name of ["missing.png","secret.txt","outside.png"]){
+      assert.equal((await fetch(origin+assetUrl.replace("figure.png",name),{headers:auth})).status,404);
+    }
+    await writeFile(journalPath,originalJournal.replace("## Deferred exploratory work","![CI figure]("+assetUrl+")\n\n## Deferred exploratory work"));
+    const rendered=await fetch(origin+"/journal?week=2026-W51",{headers:auth});
+    assert((await rendered.text()).includes('src="'+assetUrl+'"'));
+  }finally{
+    await writeFile(journalPath,originalJournal);
+    await rm(fixture,{recursive:true,force:true});
+  }
   const oldWeek = await fetch(origin+"/journal?week=2026-W38",{headers:auth});
   const oldWeekHtml = await oldWeek.text();
   assert.equal(oldWeek.status,200);

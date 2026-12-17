@@ -25,3 +25,15 @@ public URL still requires Authelia. See scientific-observations.md.
 ## Private Draw.io schemas
 
 Create a directory on Palma (default: `/opt/services/phd-data/schemas`) and copy the Draw.io files there. Ensure the container can read them. The included Compose file mounts that directory read-only at `/app/data/schemas`. If external Ansible automation manages Compose, mirror this mount and `SCHEMAS_DIRECTORY` there. Set `SCHEMAS_DIR` in the Compose environment to override the host path.
+
+## Private journal assets
+
+Create `/opt/services/phd-data/assets` on Palma and ensure the web container can
+read its figures and reports. Compose mounts this directory read-only at
+`/app/data/assets` and sets `ASSETS_DIRECTORY` accordingly. If external Ansible
+automation manages Compose, mirror both settings there. The optional
+`ASSETS_DIR` Compose variable overrides the host path. Keep `/assets/*` behind
+the same Authelia router as the journal. Do not mount the entire data directory
+or expose assets on the machine-publishing router.
+
+Use `![description](/assets/week/figure.png)` in the Markdown journal.
