@@ -2,23 +2,34 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 
-test("four Markdown studies contain all active experiment recipes",()=>{
+test("four Markdown studies document all active launcher cases",()=>{
  const dir="src/content/experiments";
  const expected={
-  "S01.md":["Dataset characterization","Inter-frame prediction"],
-  "S02.md":["Darkfield rate-distortion","Flatfield rate-distortion","Projection rate-distortion","HEVC compression","Independent / MCT / HEVC comparison","Full acquisition roundtrip"],
-  "S03.md":["Volume comparison","Stage error propagation","Padding ablation","Calibrated propagation","Codec baselines"],
-  "S04.md":["Backend validation","Slab convergence","Center of rotation","Normalization ablation","ENDOR reference validation"]
+  S01:["characterize"],
+  S02:["projection-rd","hevc"],
+  S03:["propagation","padding","codec-baselines","compare"],
+  S04:["centers","alba-centers","normalization","slab-convergence","endor-reference"]
  };
- assert.deepEqual(readdirSync(dir).sort(),Object.keys(expected));
- for(const [name,titles] of Object.entries(expected)){
+ assert.deepEqual(readdirSync(dir).sort(),Object.keys(expected).map(study=>study+".md"));
+ for(const [study,cases] of Object.entries(expected)){
+  const name=study+".md";
   const text=readFileSync(dir+"/"+name,"utf8");
-  const headings=text.split(/\r?\n/).filter(line=>line.startsWith("### ")).map(line=>line.slice(4));
-  for(const title of titles)assert(headings.includes(title),name+": missing "+title);
+  assert.match(text,/^# .+/m,name+": missing title");
+  assert.match(text,/^## First results$/m,name+": missing results");
+  assert.match(text,/^## How to run$/m,name+": missing launch instructions");
+  const commands=new Set();
+  for(const match of text.matchAll(/^\s*\.\/experiment\.sh\s+(S\d+)\s+(\S+)/gm)){
+   assert.equal(match[1],study,name+": wrong study");
+   if(match[2]==='"$case"'){
+    const loop=text.match(/^\s*for case in ([\w -]+); do\s*$/m);
+    assert.ok(loop,name+": missing case loop");
+    for(const item of loop[1].trim().split(/\s+/))commands.add(item);
+   }else commands.add(match[2]);
+  }
+  assert.deepEqual([...commands].sort(),[...cases].sort(),name+": launcher cases");
   assert.doesNotMatch(text,/^#{1,6}\s+E\d+[a-z]?\b/m,name+": legacy experiment heading");
  }
 });
-
 
 test("each literature entry references a distinct PDF filename",()=>{
  const papers=readFileSync("src/content/literature.md","utf8").split(/^## /m).slice(1);
