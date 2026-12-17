@@ -171,6 +171,34 @@ try {
   const explored=await fetch(origin+"/api/visualizations/data?"+explorer,{headers:auth});
   assert.equal(explored.status,200);
   assert.equal((await explored.json()).points.length,2);
+  assert(scientific.filterOptions.run_id.includes(marker));
+  assert(scientific.filterOptions.run_id.includes(marker+"-second"));
+  explorer.set("filters",JSON.stringify({run_id:marker}));
+  const runFiltered=await fetch(origin+"/api/visualizations/data?"+new URLSearchParams({explore:"1",x:"dimension:sample",y:"metric:range_normalized_mse:full_compression",sample:"sample_0002",filters:JSON.stringify({run_id:marker})}),{headers:auth});
+  assert.equal(runFiltered.status,200);
+  const selectedRun=(await runFiltered.json()).points;
+  assert.equal(selectedRun.length,1);
+  assert(selectedRun.every(p=>p.run===marker));
+  const fresh={...payload,run_id:marker+"-fresh",observations:[{...payload.observations[0],dimensions:{...payload.observations[0].dimensions,sample:"sample_0099",variant:"slab_32rows"}}]};
+  assert.equal((await post(fresh)).status,200);
+  const afterImport=await fetch(origin+"/api/visualizations/meta?"+new URLSearchParams({explore:"1",x:"dimension:sample",y:"metric:range_normalized_mse:full_compression"}),{headers:auth});
+  assert((await afterImport.json()).samples.includes("sample_0099"));
+  const typed={run_id:marker+"-typed",metadata:{protocol:"full_compression",source:"hefest",scientific_commit:"a".repeat(40)},
+    observations:[16,32].flatMap(requested_ratio=>["projection","reconstruction"].map(stage=>({
+      metric:"range_normalized_mse",value:0.01,
+      dimensions:{sample:"sample_0004",stage,variant:"full",reference:"test",requested_ratio,reversible:false}
+    })))};
+  assert.equal((await post(typed)).status,200);
+  const typedQuery=new URLSearchParams({explore:"1",x:"dimension:stage",y:"metric:range_normalized_mse:full_compression",sample:"sample_0004",filters:JSON.stringify({requested_ratio:"16",reversible:"false",run_id:typed.run_id})});
+  const typedResponse=await fetch(origin+"/api/visualizations/data?"+typedQuery,{headers:auth});
+  assert.equal(typedResponse.status,200);
+  assert(typedResponse.headers.get("server-timing")?.includes("visualization"));
+  const typedPoints=(await typedResponse.json()).points;
+  assert.equal(typedPoints.length,2);
+  assert(typedPoints.every(p=>p.dimensions.requested_ratio===16&&p.dimensions.reversible===false&&p.provenance.source==="hefest"));
+
+  explorer.delete("filters");
+
   explorer.set("x","dimension:reference");
   assert.equal((await fetch(origin+"/api/visualizations/data?"+explorer,{headers:auth})).status,400);
   viz.set("x","invalid");
@@ -180,8 +208,8 @@ try {
   }
   console.log("PASS: Markdown, authentication, explicit result insertion and read-only viewer");
 } finally {
-  await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second",marker+"-rd"]]);
-  await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second",marker+"-rd"]]);
+  await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second",marker+"-rd",marker+"-fresh",marker+"-typed"]]);
+  await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second",marker+"-rd",marker+"-fresh",marker+"-typed"]]);
   await db.end();
 }
 

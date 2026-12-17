@@ -4,7 +4,7 @@ import Visualization from "@/components/visualization";
 
 export const dynamic = "force-dynamic";
 export default async function DataPage({searchParams}: {
-  searchParams: Promise<{metric?: string; sample?: string; stage?: string; page?: string}>;
+  searchParams: Promise<{metric?: string; sample?: string; stage?: string; page?: string; raw?: string}>;
 }) {
   const params=await searchParams;
   const metric=typeof params.metric==="string"?params.metric:"range_normalized_mse";
@@ -13,6 +13,14 @@ export default async function DataPage({searchParams}: {
   const page=Math.min(100000,Math.max(1,Number.parseInt(params.page??"1",10)||1));
   try {
     const options=await visualizationOptions();
+    const showRaw=params.raw==="1"||["metric","sample","stage","page"].some(key=>Object.hasOwn(params,key));
+    if(!showRaw)return <>
+      <h1>Data</h1>
+      <p>Results across all runs. Each measurement retains its provenance; repetitions are not automatically averaged.</p>
+      <Visualization options={options}/>
+      <h2>Raw observations</h2>
+      <p><a href="/data?raw=1#raw-observations">Open raw observations</a> (loaded on demand).</p>
+    </>;
     const {rows: metrics}=await db.query("SELECT metric,unit,definition FROM public.metric_definitions ORDER BY metric");
     const filters=JSON.stringify({...sample&&{sample},...stage&&{stage}});
     const {rows:[count]}=await db.query("SELECT count(*)::int AS n FROM public.observations WHERE metric=$1 AND dimensions @> $2::jsonb",[metric,filters]);
@@ -28,7 +36,8 @@ export default async function DataPage({searchParams}: {
       <h1>Data</h1>
       <p>Results across all runs. Each measurement retains its provenance; repetitions are not automatically averaged.</p>
       <Visualization options={options}/>
-      <h2>Raw observations</h2>
+      <h2 id="raw-observations">Raw observations</h2>
+      <p><a href="/data">Hide raw observations</a></p>
       <form method="get" action="/data">
         <label>Metric <select name="metric" defaultValue={metric}>
           {metrics.map(m=><option key={m.metric}>{m.metric}</option>)}

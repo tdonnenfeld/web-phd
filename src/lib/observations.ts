@@ -1,4 +1,5 @@
 import {db} from "./db";
+import {metadataCache} from "./visualization-cache";
 
 const definitions: Record<string, {unit: string; definition: string; required: string[]}> = {
   mse: {unit:"squared signal units", definition:"Mean squared difference from reference", required:["sample","stage","variant","reference"]},
@@ -58,6 +59,7 @@ export async function ingest(payload: unknown) {
       WHERE o.value IS DISTINCT FROM x.value`,[payload.run_id,JSON.stringify(rows)]);
     if(conflicts.rows[0].n) throw new InvalidObservation("Conflicting value for existing observation");
     await client.query("COMMIT");
+    if(result.rowCount)metadataCache.clear();
     return {inserted:result.rowCount,received:rows.length};
   } catch(e) {await client.query("ROLLBACK");throw e;} finally {client.release();}
 }
