@@ -44,7 +44,14 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 
 **Notes**
 
-- X-ray CT (synchrotron)
+- ROI-based compression of 2D X-ray projections before tomographic reconstruction, tested on 7 datasets with different object sizes and background complexity.
+- Background subtraction using a reference image (or an estimated background) → 8-bit normalization for ROI detection → multi-Otsu thresholding → binary mask → extraction of the largest external contour.
+- Store only the interval between the left and right contour boundaries of each detector row, with exact spatial coordinates. Decode by placing the pixels back into their original positions and restoring the reference background.
+- Error-bounded quantization groups consecutive pixel values with overlapping tolerance intervals and replaces them with a common value. Gzip/Zstd compress these quantized values; SZ3/ZFP use their own error-control mechanisms.
+- ROI extraction reduces the spatial domain by 4.06× on average (1.51–8.49× depending on the dataset). Without additional quantization, ROIX-Gzip reaches 18.39× on Ryugu, 12.34× better than standard Gzip.
+- Larger error bounds give much higher compression ratios (up to 230.81× with ROIX-Zstd on Chicken at an absolute error bound of 15). Zstd is generally fast to compress and SZ3 fast to decompress.
+- SSIM = 1 reported for lossless configurations on the compared 2D images; no quantitative lossy rate–distortion analysis on reconstructed tomographic slices or volumes. The large compression ratios are therefore not directly comparable with our raw 16-bit projection benchmarks.
+- Interesting direction for the thesis: test how removing or quantizing the background affects reconstruction error inside the specimen. Particularly relevant for samples with large homogeneous backgrounds; low-contrast boundaries, irregular shapes and missed ROIs are potential issues.
 
 ## Perceptual Evaluation of Lossy Compression Techniques in Synchrotron Tomography: Bridging Visual and Quantitative Measures
 
