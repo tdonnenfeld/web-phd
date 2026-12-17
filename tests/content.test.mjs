@@ -17,6 +17,7 @@ test("four Markdown studies document all active launcher cases",()=>{
   assert.match(text,/^# .+/m,name+": missing title");
   assert.match(text,/^## First results$/m,name+": missing results");
   assert.match(text,/^## How to run$/m,name+": missing launch instructions");
+  assert.deepEqual([...text.matchAll(/^<Plot id="([^"]+)"\s*\/>$/gm)].map(m=>m[1]),study==="S04"?["S04.1","S04"]:[study]);
   const commands=new Set();
   for(const match of text.matchAll(/^\s*\.\/experiment\.sh\s+(S\d+)\s+(\S+)/gm)){
    assert.equal(match[1],study,name+": wrong study");
