@@ -18,7 +18,7 @@ const studies = [
   },
   {
     "id": "S04",
-    "title": "Methodology validation"
+    "title": "Subsampling validity"
   }
 ];
 

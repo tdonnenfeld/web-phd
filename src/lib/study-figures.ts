@@ -13,7 +13,7 @@ export const studyFigures = {
     protocol: "projection_rd", dimensions: {stage:"projection", image_kind:"tomography"},
     logX: true, logY: false, lines: true,
     distinguish: "codec",
-    description: "Global PSNR against achieved bitrate for independent JPEG 2000 and MCT on the same projection selection.",
+    description: "Global PSNR against achieved bitrate for Kakadu and kakadu MCT on the same projection selection",
   },
   S03: {
     title: "Distortion through the reconstruction pipeline",
@@ -23,7 +23,7 @@ export const studyFigures = {
     distinguish: "",
     ratio: "16",
     order: ["projection","normalization","absorbance","padding","reconstruction"],
-    description: "Stage-wise error normalized by each reference stage's squared intensity range, at a selected nominal compression ratio.",
+    description: "Per stage normalized MSE progression",
   },
   "S04.1": {
     title: "Spatial representativeness of central slabs",
