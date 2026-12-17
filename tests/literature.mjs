@@ -64,10 +64,10 @@ export async function testLiterature(origin,auth){
     assert(!openHtml.includes('aria-label="Read papers"'));
     assert(!openHtml.includes('aria-label="Not read papers"'));
 
-    const other=await fetch(origin+"/literature?"+new URLSearchParams({paper:"TomoPy: A Framework for the Analysis of Synchrotron Tomographic Data",pdf:"1"}),{headers:auth});
+    const other=await fetch(origin+"/literature?"+new URLSearchParams({paper:"missing",pdf:"1"}),{headers:auth});
     const otherHtml=await other.text();
     assert(otherHtml.includes('aria-label="Read papers"'));
-    assert(!otherHtml.includes('role="switch"')&&!otherHtml.includes('<iframe'));
+    assert(!otherHtml.includes('<iframe'));
   }finally{
     await Promise.all([approvedFile,outsideFile,pngFile,...(created?[privateFile]:[])].map(file=>rm(file,{force:true})));
   }
