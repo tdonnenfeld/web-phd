@@ -1,4 +1,3 @@
-// One focused figure per study. All values come from scientific observations.
 export const studyFigures = {
   S01: {
     title: "Entropy before and after inter-frame prediction",
@@ -6,7 +5,7 @@ export const studyFigures = {
     protocol: "characterization", dimensions: {},
     logX: false, logY: false, lines: false,
     distinguish: "representation",
-    description: "Compare original and prediction-residual entropy across image types and samples.",
+    description: "Compare original and prediction residual entropy across image types and samples",
   },
   S02: {
     title: "Projection rate–distortion",
