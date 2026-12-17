@@ -54,10 +54,6 @@ export default async function Journal({searchParams}: {
       </aside>
       <div className="study-content">
         {week ? <MarkdownContent markdown={week.markdown}/> : <p>No weekly entries yet.</p>}
-        <details>
-          <summary>About the weekly research history</summary>
-          <MarkdownContent markdown={intro.replace(/^# .*\r?\n/, "") + other.map(section => "\n## "+section).join("")}/>
-        </details>
       </div>
     </div>
   );
