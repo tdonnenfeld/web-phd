@@ -4,7 +4,7 @@ Private Markdown website at https://phd.les12.fr.
 
 ## Edit and run locally
 
-Edit any Markdown file in `src/content/`. For private images and PDFs, use the journal asset directory described below. Place only approved repository-public figures in `public/figures/`.
+Edit any Markdown file in `src/content/`. For journal images and PDFs approved for public release, use `src/content/assets/`.
 
 ```bash
 npm install
@@ -18,21 +18,22 @@ The weekly journal lives in `src/content/journal.md`. Add entries with headings 
 
 ## Journal assets
 
-Put private figures in `data/assets/` locally (ignored by Git), or in
-`/opt/services/phd-data/assets/` on Palma. Subdirectories are supported.
-Reference them directly in `src/content/journal.md`:
+Commit figures and reports in `src/content/assets/` (subdirectories are supported).
+Reference them from `src/content/journal.md` with relative Markdown paths:
 
 ```markdown
-![Rate-distortion comparison](/assets/2026-W50/rate-distortion.png)
-[Full report](/assets/2026-W50/report.pdf)
+![Rate-distortion comparison](assets/rd_comparison.png)
+[Full report](assets/report.pdf)
 ```
 
-PNG, JPEG, WebP, GIF, AVIF and SVG display inline as images; PDFs are linkable.
-Keep each file under 32 MiB. Use URL-encoded spaces (or filenames with hyphens).
-Assets are served only through the authenticated site; no Git commit or image
-rebuild is required when the mounted files change. Use `ASSETS_DIRECTORY` to
-override the local asset directory, or `ASSETS_DIR` to override the Compose
-host mount. The Markdown text itself is still versioned in Git.
+These paths render in GitHub and resolve to `/assets/...` on the website. PNG,
+JPEG, WebP, GIF, AVIF and SVG display inline; PDFs are linkable. Keep every file
+under 32 MiB and use URL-encoded spaces or filenames without spaces.
+
+The Docker image already copies `src/content/`, so assets are deployed with the
+journal without a machine-specific mount. Changes in production require the
+usual image rebuild and deployment. The GitHub repository is public; only commit
+files approved for public release. The site itself still requires authentication.
 
 ## Schemas
 
