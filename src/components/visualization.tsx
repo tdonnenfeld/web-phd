@@ -169,7 +169,7 @@ export default function Visualization({options,study}:{options:Options;study?:st
       </div>
       {optionError?<p role="alert">{optionError}</p>:!ready?<p>Loading compatible options…</p>:loading?<p>Loading observations…</p>:error?<p role="alert">{error}</p>:!plotted.length?<p>No plottable observations. Check axes, samples, filters and log scales.</p>:<>
         <p>{plotted.length.toLocaleString()} points · {omitted} unmatched/missing · {points.length-plotted.length} excluded by log scale</p>
-        <ScientificPlot points={plotted} x={x} y={y} xLabel={label(x)} yLabel={figure?.yLabel??label(y)} logX={logX} logY={logY} lines={lines} colorBy={color} styleBy={style} facetBy={facet} benchmark={axisName(y)==="nmse_ratio"?1:undefined} svgRef={svg}/>
+        <ScientificPlot points={plotted} x={x} y={y} xLabel={label(x)} yLabel={figure?.yLabel??label(y)} logX={logX} logY={logY} lines={lines} colorBy={color} styleBy={style} facetBy={facet} benchmark={figure?.benchmark??(axisName(y)==="nmse_ratio"?1:undefined)} svgRef={svg}/>
         <button onClick={csv}>Export all CSV</button>{" "}<button onClick={exportSvg}>Export SVG</button>{" "}<button type="button" onClick={printGraph}>Print graph</button>
         <SeriesStatistics points={points} x={x} y={y} showStats={showStats} setShowStats={setShowStats}/>
         <CodecComparison points={points} x={x} y={y} facet={facet} compare={compare} setCompare={setCompare} label={label}/>

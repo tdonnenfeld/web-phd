@@ -81,7 +81,7 @@ async function loadCompatibleVisualizationOptions(params: URLSearchParams) {
           LIMIT 2
         ) matches
       )=1)
-      AND ($9::text IS DISTINCT FROM 'S04.1' OR (
+      AND (COALESCE($9::text,'') NOT IN ('S04.1','S04.2') OR (
         a.dimensions->>'rows' IN ('4','16','32') AND EXISTS (
           SELECT 1 FROM public.observations b WHERE b.run_id=a.run_id AND b.metric=a.metric
             AND b.dimensions->>'variant'='full' AND b.dimensions->>'rows'='2048' AND b.value>0
@@ -113,26 +113,30 @@ export async function visualizationData(params: URLSearchParams) {
   if(!valid(x)||!valid(y)||!samples.length||samples.some(s=>!options.samples.includes(s))||
     (stage&&!options.stages.includes(stage))||(ratio&&!options.ratios.includes(ratio)))
     throw new RangeError("Choose valid axes, samples and filters.");
-  if(preset==="S04.1") {
+  if(preset==="S04.1"||preset==="S04.2") {
+    const signed=preset==="S04.2";
     const {rows}=await db.query(`
-      SELECT a.run_id, a.dimensions->>'sample' AS sample,
-        (a.dimensions->>'rows')::int AS rows,
-        avg(100*abs(a.value/NULLIF(b.value,0)-1)) AS error
-      FROM public.observations a
-      JOIN public.scientific_runs r ON r.id=a.run_id
-      JOIN public.observations b ON b.run_id=a.run_id AND b.metric=a.metric
-        AND b.dimensions->>'variant'='full' AND b.dimensions->>'rows'='2048'
-        AND (b.dimensions-'variant'-'rows')=(a.dimensions-'variant'-'rows')
-      WHERE r.metadata->>'protocol'='spatial_representativeness'
-        AND a.metric='mse' AND a.dimensions @> $1::jsonb
-        AND a.dimensions->>'rows' IN ('4','16','32') AND b.value>0
-        AND a.dimensions->>'sample'=ANY($2::text[])
-        AND ($3='' OR a.dimensions->>'requested_ratio'=$3)
-      GROUP BY a.run_id, a.dimensions->>'sample', a.dimensions->>'rows'
-      ORDER BY a.run_id, rows
+      WITH pairs AS (
+        SELECT a.id, a.run_id, a.dimensions, a.dimensions->>'sample' AS sample,
+          (a.dimensions->>'rows')::int AS rows,
+          100*(a.value/NULLIF(b.value,0)-1) AS error
+        FROM public.observations a
+        JOIN public.scientific_runs r ON r.id=a.run_id
+        JOIN public.observations b ON b.run_id=a.run_id AND b.metric=a.metric
+          AND b.dimensions->>'variant'='full' AND b.dimensions->>'rows'='2048'
+          AND (b.dimensions-'variant'-'rows')=(a.dimensions-'variant'-'rows')
+        WHERE r.metadata->>'protocol'='spatial_representativeness'
+          AND a.metric='mse' AND a.dimensions @> $1::jsonb
+          AND a.dimensions->>'rows' IN ('4','16','32') AND b.value>0
+          AND a.dimensions->>'sample'=ANY($2::text[])
+          AND ($3='' OR a.dimensions->>'requested_ratio'=$3)
+      )
+      ${signed
+        ? "SELECT id,run_id,sample,dimensions,(dimensions->>'requested_ratio')::double precision AS x,error FROM pairs ORDER BY run_id,x"
+        : "SELECT run_id,sample,rows AS x,avg(abs(error)) AS error FROM pairs GROUP BY run_id,sample,rows ORDER BY run_id,x"}
     `,[JSON.stringify(figure?.dimensions??{}),samples,ratio]);
-    return {points:rows.map(r=>({x:r.rows,y:Number(r.error),sample:r.sample,run:r.run_id,
-      dimensions:{sample:r.sample,rows:r.rows},id:r.run_id+":"+r.rows})),omitted:0,anchor:"mse"};
+    return {points:rows.map(r=>({x:r.x,y:Number(r.error),sample:r.sample,run:r.run_id,
+      dimensions:signed?r.dimensions:{sample:r.sample,rows:r.x},id:signed?String(r.id):r.run_id+":"+r.x})),omitted:0,anchor:"mse"};
   }
   // A metric is an observation's value. A dimension is read directly from that
   // observation. Prefer an existing numeric dimension for rate coordinates.

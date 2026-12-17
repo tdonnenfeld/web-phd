@@ -199,6 +199,27 @@ try {
   assert.equal(typedPoints.length,2);
   assert(typedPoints.every(p=>p.dimensions.requested_ratio===16&&p.dimensions.reversible===false&&p.provenance.source==="hefest"));
 
+  // Match slab MSE to the same full-volume run and ratio before deriving the plotted error.
+  const spatial={run_id:marker+"-spatial",metadata:{protocol:"spatial_representativeness"},
+    observations:[4,8].flatMap(requested_ratio=>[
+      {variant:"full",rows:2048,value:2},
+      {variant:"quick_4rows",rows:4,value:requested_ratio===4?1:3},
+      {variant:"slab_16rows",rows:16,value:2}
+    ].map(({variant,rows,value})=>({metric:"mse",value,dimensions:{
+      sample:"sample_0002",stage:"reconstruction",reference:"uncompressed_full",requested_ratio,variant,rows
+    }})))};
+  assert.equal((await post(spatial)).status,200);
+  const spatialQuery=new URLSearchParams({study:"S04.2",sample:"sample_0002"});
+  const spatialResponse=await fetch(origin+"/api/visualizations/data?"+spatialQuery,{headers:auth});
+  assert.equal(spatialResponse.status,200);
+  const signedPoints=(await spatialResponse.json()).points.filter(p=>p.run===spatial.run_id);
+  assert.deepEqual(signedPoints.map(p=>[p.x,p.y]),[[4,-50],[8,50]]);
+  assert(signedPoints.every(p=>p.dimensions.rows===4));
+  spatialQuery.set("study","S04.1");
+  const absoluteResponse=await fetch(origin+"/api/visualizations/data?"+spatialQuery,{headers:auth});
+  assert.equal(absoluteResponse.status,200);
+  const absolutePoints=(await absoluteResponse.json()).points.filter(p=>p.run===spatial.run_id);
+  assert.deepEqual(absolutePoints.map(p=>[p.x,p.y]),[[4,50],[16,0]]);
   explorer.delete("filters");
 
   explorer.set("x","dimension:reference");
@@ -210,8 +231,8 @@ try {
   }
   console.log("PASS: Markdown, authentication, explicit result insertion and read-only viewer");
 } finally {
-  await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second",marker+"-rd",marker+"-fresh",marker+"-typed"]]);
-  await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second",marker+"-rd",marker+"-fresh",marker+"-typed"]]);
+  await db.query("DELETE FROM public.observations WHERE run_id=ANY($1)",[[marker,marker+"-second",marker+"-rd",marker+"-fresh",marker+"-typed",marker+"-spatial"]]);
+  await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second",marker+"-rd",marker+"-fresh",marker+"-typed",marker+"-spatial"]]);
   await db.end();
 }
 
