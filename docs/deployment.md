@@ -37,3 +37,19 @@ directory or expose assets on the machine-publishing router.
 
 Use `![description](assets/figure.png)` in the Markdown journal. Only commit
 assets approved for public release because GitHub is public.
+
+
+## Private literature PDFs
+
+Place PDFs not approved for public redistribution in `/opt/services/phd-data/papers/`
+on Palma. The Compose file mounts that directory at `/app/data/papers` read-only
+and sets `PAPERS_DIRECTORY`. Use `PAPERS_DIR` to override the host path. Ensure the
+web container can read the directory but do not mount it into another publicly
+accessible service. The host directory can be owned by root with mode 0700;
+the supplied web container runs as root.
+
+For local development the fallback is `data/papers/`, ignored by Git and
+excluded from Docker builds. Add `- **PDF:** filename.pdf` to a matching paper
+in `src/content/literature.md`. Approved, redistributable files can instead be
+committed to `src/content/assets/papers/`. Private files take precedence at the
+same authenticated `/assets/papers/filename.pdf` URL.

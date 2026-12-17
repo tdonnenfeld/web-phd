@@ -4,6 +4,7 @@ import {mkdir,mkdtemp,readFile,writeFile,symlink,rm} from "node:fs/promises";
 import path from "node:path";
 import {setTimeout as sleep} from "node:timers/promises";
 import pg from "pg";
+import {testLiterature} from "./literature.mjs";
 
 const origin=process.env.TEST_ORIGIN??"http://127.0.0.1:3100";
 const auth={"Remote-User":"tester"};
@@ -98,6 +99,7 @@ try {
   assert(!literatureHtml.includes("Lossless compression: typically"));
   const fallback = await fetch(origin+"/literature?paper=missing",{headers:auth});
   assert((await fallback.text()).includes("Lossless compression: typically"));
+  await testLiterature(origin,auth);
   const payload={run_id:marker,metadata:{test:true,protocol:"full_compression"},observations:[{
     metric:"range_normalized_mse",value:0.123,
     dimensions:{sample:"sample_0002",stage:"reconstruction",variant:"full",reference:"test"}
@@ -182,3 +184,4 @@ try {
   await db.query("DELETE FROM public.scientific_runs WHERE id=ANY($1)",[[marker,marker+"-second",marker+"-rd"]]);
   await db.end();
 }
+
