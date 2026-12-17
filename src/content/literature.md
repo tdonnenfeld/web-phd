@@ -51,14 +51,6 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Image type:** Synchrotron μCT
 - **Status:** Not read
 
-## Lossy Compression for Computed Tomography Datasets
-
-- **Authors:** J. Vogel
-- **Year:** 2017
-- **Journal:** Paul Scherrer Institut (technical report)
-- **Image type:** Synchrotron CT
-- **Status:** Not read
-
 ## Understanding and Controlling the Effect of Lossy Raw Data Compression on CT Images
 
 - **Authors:** A. S. Wang & N. J. Pelc
@@ -66,6 +58,7 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** Medical Physics
 - **Image type:** Medical CT
 - **Status:** Not read
+- **PDF:** UNDERSTANDING_AND_CONTROLLING_THE_EFFECT_OF_LOSSY_RAW_DATA_COMPRESSION_ON_CT_IMAGES.pdf
 
 ## Distributed Tomographic Reconstruction with Quantization
 
@@ -134,3 +127,4 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 - **Journal:** Frontiers in Physics
 - **Image type:** Photon science / synchrotron detectors
 - **Status:** Not read
+

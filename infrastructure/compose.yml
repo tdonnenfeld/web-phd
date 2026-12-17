@@ -11,8 +11,10 @@ services:
       NODE_ENV: production
       DEV_AUTH_BYPASS: "false"
       SCHEMAS_DIRECTORY: /app/data/schemas
+      PAPERS_DIRECTORY: /app/data/papers
     volumes:
       - ${SCHEMAS_DIR:-/opt/services/phd-data/schemas}:/app/data/schemas:ro
+      - ${PAPERS_DIR:-/opt/services/phd-data/papers}:/app/data/papers:ro
     networks:
       - web
       - internal
@@ -39,3 +41,4 @@ networks:
   internal:
     external: true
     name: stack_internal
+

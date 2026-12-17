@@ -35,6 +35,25 @@ journal without a machine-specific mount. Changes in production require the
 usual image rebuild and deployment. The GitHub repository is public; only commit
 files approved for public release. The site itself still requires authentication.
 
+## Literature PDFs
+
+Add a PDF reference under the corresponding paper in `src/content/literature.md`:
+
+```markdown
+- **PDF:** paper-filename.pdf
+```
+
+Files approved for public release can be committed in `src/content/assets/papers/`.
+For all other PDFs, put the file in `data/papers/` locally (ignored by Git), or
+`/opt/services/phd-data/papers/` on Palma. The Compose mount is read-only;
+set `PAPERS_DIR` to override the host directory. All PDFs are delivered through
+the authenticated asset route. Use matching filenames without spaces and a
+maximum size of 32 MiB.
+
+Select a paper and switch on **Show PDF** to read it alongside the notes.
+Switch it off to return to the bibliography, or open the PDF in a new tab.
+Private files become available on page reload; they do not require a new image.
+
 ## Schemas
 
 The Schemas tab lists `.drawio` files automatically. For local development, put files in `data/schemas/` (ignored by Git). On Palma, use `/opt/services/phd-data/schemas/`, or configure `SCHEMAS_DIR` for the Compose bind mount. Files stay outside the public Git repository. The mounted directory is read-only in the web container. New files appear on page reload without rebuilding.
@@ -52,3 +71,4 @@ for the publishing format, historical CSV importer and explicit reset procedure.
 The schema does not delete old tables or artifacts. Keep private backups. Historical migration and export tools remain recoverable from Git history; they are not part of the active application.
 
 See [deployment](docs/deployment.md).
+
