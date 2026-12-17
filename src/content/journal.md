@@ -68,12 +68,16 @@ First operations on hefest SLURM cluster
 ## 2026-W09 · 9–15 November
 
 11 November: initial reconstruction pipeline and full-resolution stage image comparisons. Simplified visual figures.
-Evidence: [pipeline initialization (private GitHub)](https://github.com/tdonnenfeld/tomo-mct-pipeline/commit/248e1cae003d493950065e4deff9a340867ff448), [stage plots (private GitHub)](https://github.com/tdonnenfeld/tomo-mct-pipeline/commit/e930293ab241de203e019fe6cc30afe3a86999be).
+Creation of [tomo-mct-pipeline](https://github.com/tdonnenfeld/tomo-mct-pipeline) repo: the idea is to have a pipeline to distort projection images and then reconstruct the tomo volume with them will doing the same with untouched projections.
+Then compare both reconstructed volume and assess distortion in this domain.
 
 ## 2026-W10 · 16–22 November
 
-16–17 November: subsampled bitrate sweeps, streaming reconstructed-volume comparison, ENDOR absorbance workflow, automatic COR and grayscale TIFF export. Fixed reference display range and inspection of extreme-error slices.
-Evidence: [ENDOR workflow (private GitHub)](https://github.com/tdonnenfeld/tomo-mct-pipeline/commit/3c1f96a9b050fb43ae6831d2fdd93cb1bed8b68e), [volume comparison (private GitHub)](https://github.com/tdonnenfeld/volcomp/commit/74bb9b5cfd08fd98e2e88e5f4fa5e581ed25a11d), [fixed display range (private GitHub)](https://github.com/tdonnenfeld/volcomp/commit/d94cfe4d537334e893ce3d7c8115fde94ecb1806).
+First experiments on subsampled data for full reconstruction, using tomo-mct-pipeline
+
+- subsampled bitrate sweeps
+- reconstructed-volume comparison
+- ENDOR absorbance only workflow + automatic COR
 
 ## 2026-W11 · 23–29 November
 
