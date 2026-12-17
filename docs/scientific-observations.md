@@ -64,7 +64,7 @@ completion marker). It validates the full stage, transition and slice
 coverage before publishing. The new S03 run IDs are distinct from historical
 runs, and the codec profile and same-pipeline reference are explicit; do not
 pool them with the historical acquisition-wide MCT runs by sample and bitrate
-alone. The dry run performs no database writes. Existing S01 summary JSONL
+alone. For the verified scientific revision `9d994539a785a9590a297b34cf12b2b2879a578f` (Hefest job 974), which predates the codec metadata fields, the importer records the acquisition-wide four-component, two-level reversible-transform, rate-limited codestream documented in that revision, instead of the later independent-group S02 profile. Other revisions without codec metadata are rejected. The dry run performs no database writes. Existing S01 summary JSONL
 and historical S04.1 spatial-representativeness observations are independent
 of this importer.
 
