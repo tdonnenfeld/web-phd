@@ -3,8 +3,11 @@ import {readFile} from "node:fs/promises";
 import path from "node:path";
 import {MarkdownContent} from "@/components/markdown-page";
 
-// Group ISO weeks by the month of their Monday, in UTC.
-function weekMonth(id: string) {
+// Journal weeks may be numbered from the start of the doctorate rather than ISO weeks.
+function weekMonth(id: string, title: string) {
+  const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const named=title.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/i)?.[0];
+  if(named)return id.slice(0,4)+"-"+String(months.findIndex(month=>month.toLowerCase()===named.toLowerCase())+1).padStart(2,"0");
   const [year, week] = id.split("-W").map(Number);
   const monday = new Date(Date.UTC(year, 0, 4));
   monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay()+6)%7 + (week-1)*7);
@@ -21,7 +24,7 @@ export default async function Journal({searchParams}: {
     const [title, ...lines] = section.trim().split(/\r?\n/);
     const match = /^(\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3]))\b/.exec(title);
     if (!match) return [];
-    return [{id: match[1], title, month: weekMonth(match[1]),
+    return [{id: match[1], title, month: weekMonth(match[1], title),
       markdown: "# " + title + "\n\n" + lines.join("\n")}];
   }).sort((a,b) => b.id.localeCompare(a.id));
   const other = sections.filter(section => !/^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])\b/.test(section.trim()));

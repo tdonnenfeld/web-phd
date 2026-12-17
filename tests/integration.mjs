@@ -33,13 +33,12 @@ try {
   assert(journalHtml.includes("September 2026"));
   assert(journalHtml.indexOf("December 2026") < journalHtml.indexOf("September 2026"));
   assert(journalHtml.includes("Retrospective journal reconstruction"));
-  // Private journal assets: exercise the exact URL emitted by Markdown.
-  const assetsRoot=process.env.ASSETS_DIRECTORY||path.join(process.cwd(),"data","assets");
+  // Versioned assets: exercise the route, bytes and journal image rendering.
+  const assetsRoot=path.join(process.cwd(),"src","content","assets");
   await mkdir(assetsRoot,{recursive:true});
   const fixture=await mkdtemp(path.join(assetsRoot,"ci-"));
   const assetUrl="/assets/"+path.basename(fixture)+"/figure.png";
   const journalPath="src/content/journal.md";
-  const originalJournal=await readFile(journalPath,"utf8");
   const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZsAAAAASUVORK5CYII=","base64");
   try{
     await writeFile(path.join(fixture,"figure.png"),png);
@@ -54,17 +53,33 @@ try {
     for(const name of ["missing.png","secret.txt","outside.png"]){
       assert.equal((await fetch(origin+assetUrl.replace("figure.png",name),{headers:auth})).status,404);
     }
-    await writeFile(journalPath,originalJournal.replace("## Deferred exploratory work","![CI figure]("+assetUrl+")\n\n## Deferred exploratory work"));
-    const rendered=await fetch(origin+"/journal?week=2026-W51",{headers:auth});
-    assert((await rendered.text()).includes('src="'+assetUrl+'"'));
   }finally{
-    await writeFile(journalPath,originalJournal);
     await rm(fixture,{recursive:true,force:true});
   }
-  const oldWeek = await fetch(origin+"/journal?week=2026-W38",{headers:auth});
+  // Every committed asset is reachable and byte-identical.
+  for(const name of ["Kakadu_KakaduMCT_HEVC_rd.png","PCO_EDGE_tomography_data_0000.png","PCO_EDGE_tomography_data_0000_normalized.png","TwoNumericAnalyzer-columns_bpppc__psnr_bps-line-groupby__family_label.pdf","comparison_kakadu_grok.png","dataset_overview.png","rd_comparison.png"]){
+    const url="/assets/"+encodeURIComponent(name);
+    assert.equal((await fetch(origin+url)).status,401);
+    const response=await fetch(origin+url,{headers:auth});
+    assert.equal(response.status,200,name);
+    assert.equal(response.headers.get("content-type"),name.endsWith(".pdf")?"application/pdf":"image/png");
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()),await readFile(path.join(assetsRoot,name)),name);
+  }
+  for(const [week,files] of [
+    ["2026-W02",["PCO_EDGE_tomography_data_0000.png","PCO_EDGE_tomography_data_0000_normalized.png"]],
+    ["2026-W03",["dataset_overview.png"]],
+    ["2026-W06",["rd_comparison.png"]],
+    ["2026-W07",["Kakadu_KakaduMCT_HEVC_rd.png"]]
+  ]){
+    const response=await fetch(origin+"/journal?week="+week,{headers:auth});
+    assert.equal(response.status,200);
+    const html=await response.text();
+    for(const file of files)assert(html.includes((week==="2026-W07"?'href':'src')+'="/assets/'+file+'"'),week+": "+file);
+  }
+  const oldWeek = await fetch(origin+"/journal?week=2026-W01",{headers:auth});
   const oldWeekHtml = await oldWeek.text();
   assert.equal(oldWeek.status,200);
-  assert(oldWeekHtml.includes("Doctorate started 15 September"));
+  assert(oldWeekHtml.includes("Started on 15 September"));
   assert(!oldWeekHtml.includes("Retrospective journal reconstruction"));
   const history = await fetch(origin+"/history",{headers:auth,redirect:"manual"});
   assert.equal(history.status,307);

@@ -4,7 +4,7 @@ import path from "node:path";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const directory=process.env.ASSETS_DIRECTORY || path.join(process.cwd(),"data","assets");
+const directory=path.join(process.cwd(),"src","content","assets");
 const types:Record<string,string>={
   ".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",
   ".gif":"image/gif",".avif":"image/avif",".svg":"image/svg+xml",".pdf":"application/pdf"
@@ -12,7 +12,7 @@ const types:Record<string,string>={
 const notFound=()=>new Response("Asset not found",{status:404,headers:{"Cache-Control":"private, no-store"}});
 
 // The proxy authenticates this route just like the journal. Only serve files
-// in the dedicated read-only asset directory, never arbitrary host paths.
+// in the dedicated versioned asset directory, never arbitrary host paths.
 export async function GET(_request:Request,{params}:{params:Promise<{file:string[]}>}){
   const {file}=await params;
   if(!file?.length||file.some(part=>!part||part.startsWith(".")||/[\\/\0]/.test(part)))return notFound();

@@ -16,8 +16,8 @@
 - Raw projections : quite straight forward, compress projcetions and assess.
 - Recon. Volumes: compress raw projections, reconstruct both reference and decoded data, compare reconstruction errors ( see schema )
 
-![Projection](../assets/PCO_EDGE_tomography_data_0000.png)
-![Normalized Projection](../assets/PCO_EDGE_tomography_data_0000_normalized.png)
+![Projection](assets/PCO_EDGE_tomography_data_0000.png)
+![Normalized Projection](assets/PCO_EDGE_tomography_data_0000_normalized.png)
 
 ## 2026-W03 · 28 September–4 October
 
@@ -27,7 +27,7 @@
 - Exploratory frame analysis and Grok integration : comparison between JPEG2000 BloscGrok implem and Kakadu implementation
   resolved native library compatibility issue and verified lossless synthetic roundtrip. Evidence: dated research discussions.
 
-![Projection Histogram and per slice entropy](../assets/dataset_overview.png)
+![Projection Histogram and per slice entropy](assets/dataset_overview.png)
 
 ## 2026-W04 · 5–11 October
 
@@ -46,14 +46,14 @@
 
 - Considering HEVC codec for projections ( due to rotation movement)
   [Commit](https://github.com/tdonnenfeld/tomo2D/commit/ce8fa9ea5f1d).
-  ![Rate distortion HEVC on projections](../assets/rd_comparison.png)
+  ![Rate distortion HEVC on projections](assets/rd_comparison.png)
 
 ## 2026-W07 · 26 October–1 November
 
 - Comparison of HEVC, independent Kakadu and MCT;
 - explored six-step grating interferometry data and Fourier harmonics
 - Historical ten-projection comparison reports MCT gain of approximately 5.13 dB at nominal 0.25 BPS versus independent Kakadu.
-  [RD comparison](../assets/Kakadu_KakaduMCT_HEVC_rd.png).
+  [RD comparison](assets/Kakadu_KakaduMCT_HEVC_rd.png).
 
 ## 2026-W08 · 2–8 November
 
