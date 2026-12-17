@@ -31,7 +31,9 @@ Working bibliography on computed tomography, compression and reconstruction. Bib
 
 **Notes**
 
-- JPEG XR used to reach around 3.3x compression / Gives a procedure to select a compressoin level : based on "virtual scan" : compress a single sinogram , reconstruct slice from it and evaluate / "It has been noticed that the slices for the phase retrieved data sets presented a slower degradation as a function of the compression level if compared with the same data sets without phase retrieval"
+- JPEG XR used to reach around 3.3x compression
+- Gives a procedure to select a compressoin level : based on "virtual scan" : compress a single sinogram , reconstruct slice from it and evaluate
+- "It has been noticed that the slices for the phase retrieved data sets presented a slower degradation as a function of the compression level if compared with the same data sets without phase retrieval"
 
 ## ROIX-Comp: Optimizing X-ray Computed Tomography Imaging Strategy for Data Reduction and Reconstruction
 
