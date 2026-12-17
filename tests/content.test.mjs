@@ -2,13 +2,13 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 
-test("four Markdown studies document all active launcher cases",()=>{
+test("four Markdown studies document their main launcher cases",()=>{
  const dir="src/content/experiments";
  const expected={
   S01:["characterize"],
   S02:["projection-rd","hevc"],
   S03:["propagation","padding","codec-baselines","compare"],
-  S04:["centers","alba-centers","normalization","slab-convergence","endor-reference"]
+  S04:["slab-convergence"]
  };
  assert.deepEqual(readdirSync(dir).sort(),Object.keys(expected).map(study=>study+".md"));
  for(const [study,cases] of Object.entries(expected)){

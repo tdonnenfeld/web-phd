@@ -19,11 +19,13 @@ try {
     assert.equal((await fetch(origin+route)).status,401);
     assert.equal((await fetch(origin+route,{headers:auth})).status,200);
   }
-  for(const [study,title] of [["S01","Data characterization"],["S02","Raw projection compression"],["S03","Error propagation"],["S04","Methodology validation"]]){
+  for(const study of ["S01","S02","S03","S04"]){
+    const title=(await readFile(`src/content/experiments/${study}.md`,"utf8")).match(/^# (.+)$/m)?.[1];
+    assert.ok(title,study+": missing title");
     const response=await fetch(origin+"/experiments?study="+study,{headers:auth});
     assert.equal(response.status,200);
     const html=await response.text();
-    assert(html.includes(title)&&html.includes("How to run"));
+    assert(html.includes(title)&&html.includes("How to run"),study+": missing notebook content");
   }
   const home = await fetch(origin+"/",{headers:auth,redirect:"manual"});
   assert.equal(home.status,307);
