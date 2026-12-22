@@ -5,7 +5,6 @@
 - Started on 15 September 2026.
 - Wrote quick email to Joan Bartrina to see how we manage during Sebastia's leave.
 - Going for one weekly meeting on tuesdays.
-- No completed compression experiment established for this week.
 
 ## 2026-W02 · 21–27 September
 
@@ -131,3 +130,7 @@ Testing S01, S02 and S03 on small subsampled acquisitions on Palma before runnin
 - Preparing a more systematic S02 RD sweep on the six ALBA samples (40 projections per sample, from 0.25 to 8 bps).
 - Full compression / reconstruction outputs available on Hefest for SAMPLE_0005 and SAMPLE_0006.
 - Using AI to find a way to plot the data already in the database - currently a bit ugly
+
+## 2026-W15 · 21–23 December
+
+- Extend S02 :
